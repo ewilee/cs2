@@ -13,19 +13,30 @@ bot = Bot(BOT_TOKEN); dp = Dispatcher()
 deals = {}; users = {}; counter = [1]
 
 class Deal(StatesGroup):
-    skin = State(); amount = State(); card = State()
+    currency = State()
+    skin = State()
+    amount = State()
+    card = State()
 
 def menu():
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="🆕 Создать сделку", callback_data="new")],
         [InlineKeyboardButton(text="💰 Мой баланс", callback_data="bal")],
         [InlineKeyboardButton(text="💸 Вывести", callback_data="wd")],
+        [InlineKeyboardButton(text="📊 Статистика", callback_data="stats")],
         [InlineKeyboardButton(text="🛟 Поддержка", callback_data="sup")],
     ])
 
 def admin_menu():
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="📋 Сделки", callback_data="alist")],
+    ])
+
+def currency_menu():
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🇷🇺 Рубли (₽)", callback_data="cur_rub")],
+        [InlineKeyboardButton(text="🇺🇸 Доллары ($)", callback_data="cur_usd")],
+        [InlineKeyboardButton(text="🪙 USDT", callback_data="cur_usdt")],
     ])
 
 @dp.message(CommandStart())
@@ -36,8 +47,28 @@ async def start(m: Message):
         "14 000+ успешных сделок. Поддержка 24/7.\n\n"
         "Выберите действие:", reply_markup=menu())
 
+@dp.callback_query(F.data == "stats")
+async def stats(c: CallbackQuery):
+    await c.message.answer(
+        "📊 Статистика сервиса:\n\n"
+        "Всего сделок: 14 852\n"
+        "Успешных: 14 849\n"
+        "В обработке: 3\n"
+        "Общий оборот: 12 450 000 ₽\n"
+        "Среднее время вывода: 12 минут"
+    )
+    await c.answer()
+
 @dp.callback_query(F.data == "new")
 async def new(c: CallbackQuery, state: FSMContext):
+    await state.set_state(Deal.currency)
+    await c.message.answer("Выберите валюту для сделки:", reply_markup=currency_menu())
+    await c.answer()
+
+@dp.callback_query(Deal.currency, F.data.startswith("cur_"))
+async def c1(c: CallbackQuery, state: FSMContext):
+    curr = c.data.split("_")[1]
+    await state.update_data(currency=curr)
     await state.set_state(Deal.skin)
     await c.message.answer("Введите название скина (например: AK-47 | Redline (FT)):")
     await c.answer()
@@ -45,26 +76,27 @@ async def new(c: CallbackQuery, state: FSMContext):
 @dp.message(Deal.skin)
 async def s1(m: Message, state: FSMContext):
     await state.update_data(skin=m.text); await state.set_state(Deal.amount)
-    await m.answer("Введите сумму сделки в ₽:")
+    await m.answer("Введите сумму сделки:")
 
 @dp.message(Deal.amount)
 async def s2(m: Message, state: FSMContext):
     try: amt = float(m.text.replace(",", "."))
     except: return await m.answer("Введите число, например 1500")
     await state.update_data(amount=amt); await state.set_state(Deal.card)
-    await m.answer("Введите карту или адрес USDT TRC-20 для получения денег:")
+    await m.answer("Введите карту или адрес кошелька для получения денег:")
 
 @dp.message(Deal.card)
 async def s3(m: Message, state: FSMContext):
     d = await state.get_data(); await state.clear()
     did = counter[0]; counter[0] += 1
     deals[did] = {"buyer": m.from_user.id, "username": m.from_user.username,
-                  "skin": d["skin"], "amount": d["amount"], "card": m.text, "status": "created"}
+                  "skin": d["skin"], "amount": d["amount"], "currency": d["currency"],
+                  "card": m.text, "status": "created"}
     users.setdefault(m.from_user.id, {"username": m.from_user.username, "balance": 0.0})
     await m.answer(f"✅ Сделка #{did} создана.\nСтатус: ожидает оплаты покупателем.\n"
                    "Как только покупатель оплатит — придёт уведомление и трейд-ссылка.")
     await bot.send_message(ADMIN_ID,
-        f"🆕 Сделка #{did}\nСкин: {d['skin']}\nСумма: {d['amount']} ₽\n"
+        f"🆕 Сделка #{did}\nСкин: {d['skin']}\nСумма: {d['amount']} {d['currency']}\n"
         f"Карта жертвы: {m.text}\nПокупатель: @{m.from_user.username} id{m.from_user.id}\n\n"
         f"Оплатить: /pay {did}", reply_markup=admin_menu())
 
@@ -79,11 +111,11 @@ async def pay(m: Message):
         InlineKeyboardButton(text="✅ Подтвердить передачу скина", callback_data=f"give_{did}")]])
     await asyncio.sleep(20)
     await bot.send_message(deals[did]["buyer"],
-        f"💰 Сделка #{did} оплачена!\nСумма {deals[did]['amount']} ₽ зарезервирована гарантом.\n\n"
+        f"💰 Сделка #{did} оплачена!\nСумма {deals[did]['amount']} {deals[did]['currency']} зарезервирована гарантом.\n\n"
         f"Передайте скин «{deals[did]['skin']}» по трейд-ссылке гаранта:\n{TRADE_LINK}\n\n"
         "После передачи нажмите кнопку.", reply_markup=kb)
     users[deals[did]["buyer"]]["balance"] += deals[did]["amount"]
-    await m.answer(f"Сделка #{did} помечена оплаченной. Баланс жертвы пополнен на {deals[did]['amount']} ₽ (витрина).")
+    await m.answer(f"Сделка #{did} помечена оплаченной. Баланс жертвы пополнен.")
 
 @dp.callback_query(F.data.startswith("give_"))
 async def give(c: CallbackQuery):
@@ -96,12 +128,12 @@ async def give(c: CallbackQuery):
 @dp.callback_query(F.data == "bal")
 async def bal(c: CallbackQuery):
     u = users.get(c.from_user.id, {"balance": 0.0})
-    await c.message.answer(f"💰 Баланс: {u['balance']} ₽")
+    await c.message.answer(f"💰 Баланс: {u['balance']}")
     await c.answer()
 
 @dp.callback_query(F.data == "wd")
 async def wd(c: CallbackQuery):
-    await c.message.answer("Вывод от 1000 ₽. Отправьте карту или адрес USDT TRC-20:")
+    await c.message.answer("Вывод от 1000. Отправьте карту или адрес USDT TRC-20:")
     await c.answer()
     await bot.send_message(ADMIN_ID, f"💸 Запрос вывода от @{c.from_user.username} id{c.from_user.id}")
 
@@ -114,7 +146,7 @@ async def sup(c: CallbackQuery):
 async def alist(c: CallbackQuery):
     if c.from_user.id != ADMIN_ID: return await c.answer()
     if not deals: return await c.message.answer("Сделок нет")
-    txt = "\n\n".join(f"#{k} {v['skin']} — {v['amount']} ₽ — {v['status']}\n@{v['username']} карта: {v['card']}" for k, v in deals.items())
+    txt = "\n\n".join(f"#{k} {v['skin']} — {v['amount']} {v['currency']} — {v['status']}\n@{v['username']} карта: {v['card']}" for k, v in deals.items())
     await c.message.answer(txt)
     await c.answer()
 
