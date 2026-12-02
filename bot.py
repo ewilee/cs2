@@ -1,4 +1,4 @@
-import asyncio, os, datetime
+import asyncio, os
 from aiogram import Bot, Dispatcher, F
 from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
 from aiogram.filters import Command, CommandStart
@@ -19,6 +19,9 @@ class Deal(StatesGroup):
     skin = State()
     amount = State()
     card = State()
+
+class Support(StatesGroup):
+    waiting_for_msg = State()
 
 def menu():
     return InlineKeyboardMarkup(inline_keyboard=[
@@ -125,7 +128,6 @@ async def give(c: CallbackQuery):
         deals[did]["status"] = "delivered"
         buyer = deals[did]["buyer"]
         amount = deals[did]["amount"]
-        # Зачисляем на "холд", а не на баланс
         users[buyer]["hold"] += amount
         
         await c.message.answer(
@@ -172,10 +174,61 @@ async def wd(c: CallbackQuery):
     await c.answer()
     await bot.send_message(ADMIN_ID, f"💸 Запрос вывода от @{c.from_user.username} id{c.from_user.id}")
 
+# === ПОДДЕРЖКА ===
 @dp.callback_query(F.data == "sup")
-async def sup(c: CallbackQuery):
-    await c.message.answer("Напишите ваш вопрос, оператор ответит в течение 15 минут.")
+async def sup_start(c: CallbackQuery, state: FSMContext):
+    await state.set_state(Support.waiting_for_msg)
+    await c.message.answer("Напишите ваш вопрос, оператор ответит в течение 15 минут. Для отмены напишите /cancel")
     await c.answer()
+
+@dp.message(Command("cancel"), Support.waiting_for_msg)
+async def sup_cancel(m: Message, state: FSMContext):
+    await state.clear()
+    await m.answer("Запрос в поддержку отменен.", reply_markup=menu())
+
+@dp.message(Support.waiting_for_msg)
+async def sup_msg(m: Message, state: FSMContext):
+    await state.clear()
+    await m.answer("✅ Ваше сообщение передано оператору. Ожидайте ответа.", reply_markup=menu())
+    
+    kb = InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text="↩️ Ответить", callback_data=f"reply_{m.from_user.id}")
+    ]])
+    await bot.send_message(ADMIN_ID, 
+        f"📩 Сообщение в поддержку от @{m.from_user.username} (id{m.from_user.id}):\n\n{m.text}",
+        reply_markup=kb)
+
+@dp.callback_query(F.data.startswith("reply_"))
+async def admin_reply_start(c: CallbackQuery, state: FSMContext):
+    if c.from_user.id != ADMIN_ID: return await c.answer()
+    user_id = int(c.data.split("_")[1])
+    await state.update_data(reply_to=user_id)
+    await state.set_state(Support.waiting_for_msg) # используем то же состояние, но с флагом
+    await c.message.answer(f"Введите текст ответа для пользователя (id{user_id}):")
+    await c.answer()
+
+@dp.message(Support.waiting_for_msg)
+async def handle_reply(m: Message, state: FSMContext):
+    data = await state.get_data()
+    reply_to = data.get("reply_to")
+    
+    if reply_to:
+        # Это ответ админа
+        await state.clear()
+        await bot.send_message(reply_to, f"🛟 Ответ поддержки:\n\n{m.text}")
+        await m.answer("✅ Ответ отправлен пользователю.", reply_markup=menu())
+    else:
+        # Это новое сообщение от юзера
+        await state.clear()
+        await m.answer("✅ Ваше сообщение передано оператору. Ожидайте ответа.", reply_markup=menu())
+        kb = InlineKeyboardMarkup(inline_keyboard=[[
+            InlineKeyboardButton(text="↩️ Ответить", callback_data=f"reply_{m.from_user.id}")
+        ]])
+        await bot.send_message(ADMIN_ID, 
+            f"📩 Сообщение в поддержку от @{m.from_user.username} (id{m.from_user.id}):\n\n{m.text}",
+            reply_markup=kb)
+
+# ===============
 
 @dp.callback_query(F.data == "alist")
 async def alist(c: CallbackQuery):
