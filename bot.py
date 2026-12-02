@@ -1,4 +1,4 @@
-import asyncio, os
+import asyncio, os, datetime
 from aiogram import Bot, Dispatcher, F
 from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
 from aiogram.filters import Command, CommandStart
@@ -10,7 +10,9 @@ ADMIN_ID  = int(os.getenv("ADMIN_ID", "5226315391"))
 TRADE_LINK = os.getenv("TRADE_LINK", "https://steamcommunity.com/tradeoffer/new/?partner=1925686540&token=r-_RthmI")
 
 bot = Bot(BOT_TOKEN); dp = Dispatcher()
-deals = {}; users = {}; counter = [1]
+deals = {} 
+users = {} 
+counter = [1]
 
 class Deal(StatesGroup):
     currency = State()
@@ -41,7 +43,7 @@ def currency_menu():
 
 @dp.message(CommandStart())
 async def start(m: Message):
-    users.setdefault(m.from_user.id, {"username": m.from_user.username, "balance": 0.0})
+    users.setdefault(m.from_user.id, {"username": m.from_user.username, "balance": 0.0, "hold": 0.0})
     await m.answer(
         "💱 CS2 SafeTrade — гарант обмена скинов.\n"
         "14 000+ успешных сделок. Поддержка 24/7.\n\n"
@@ -92,7 +94,7 @@ async def s3(m: Message, state: FSMContext):
     deals[did] = {"buyer": m.from_user.id, "username": m.from_user.username,
                   "skin": d["skin"], "amount": d["amount"], "currency": d["currency"],
                   "card": m.text, "status": "created"}
-    users.setdefault(m.from_user.id, {"username": m.from_user.username, "balance": 0.0})
+    users.setdefault(m.from_user.id, {"username": m.from_user.username, "balance": 0.0, "hold": 0.0})
     await m.answer(f"✅ Сделка #{did} создана.\nСтатус: ожидает оплаты покупателем.\n"
                    "Как только покупатель оплатит — придёт уведомление и трейд-ссылка.")
     await bot.send_message(ADMIN_ID,
@@ -109,26 +111,59 @@ async def pay(m: Message):
     deals[did]["status"] = "paid"
     kb = InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(text="✅ Подтвердить передачу скина", callback_data=f"give_{did}")]])
-    await asyncio.sleep(20)
+    await asyncio.sleep(10)
     await bot.send_message(deals[did]["buyer"],
         f"💰 Сделка #{did} оплачена!\nСумма {deals[did]['amount']} {deals[did]['currency']} зарезервирована гарантом.\n\n"
         f"Передайте скин «{deals[did]['skin']}» по трейд-ссылке гаранта:\n{TRADE_LINK}\n\n"
         "После передачи нажмите кнопку.", reply_markup=kb)
-    users[deals[did]["buyer"]]["balance"] += deals[did]["amount"]
-    await m.answer(f"Сделка #{did} помечена оплаченной. Баланс жертвы пополнен.")
+    await m.answer(f"Сделка #{did} помечена оплаченной.")
 
 @dp.callback_query(F.data.startswith("give_"))
 async def give(c: CallbackQuery):
     did = int(c.data.split("_")[1])
-    if did in deals: deals[did]["status"] = "delivered"
-    await c.message.answer("✅ Скин получен гарантом. Деньги будут зачислены в течение 24 часов.")
+    if did in deals: 
+        deals[did]["status"] = "delivered"
+        buyer = deals[did]["buyer"]
+        amount = deals[did]["amount"]
+        # Зачисляем на "холд", а не на баланс
+        users[buyer]["hold"] += amount
+        
+        await c.message.answer(
+            f"✅ Скин получен гарантом.\n\n"
+            f"⚠️ Внимание: На вашем Steam-аккаунте обнаружен трейд-бан (защита от отмены обмена).\n"
+            f"Сумма {amount} {deals[did]['currency']} зачислена на ваш внутренний баланс, но находится в холде.\n\n"
+            f"Вывод средств станет доступен через 7 дней (168 часов). Вы можете отслеживать статус в разделе «Мой баланс»."
+        )
+        await bot.send_message(ADMIN_ID, f"🎁 Сделка #{did}: жертва передала скин.\nКарта: {deals.get(did,{}).get('card')}\n\n"
+                                          f"Чтобы разблокировать баланс (когда захочешь): /release {did}")
     await c.answer()
-    await bot.send_message(ADMIN_ID, f"🎁 Сделка #{did}: жертва передала скин.\nКарта: {deals.get(did,{}).get('card')}")
+
+@dp.message(Command("release"))
+async def release(m: Message):
+    if m.from_user.id != ADMIN_ID: return
+    try: did = int(m.text.split()[1])
+    except: return await m.answer("Использование: /release <id>")
+    if did not in deals: return await m.answer("Нет такой сделки")
+    
+    buyer = deals[did]["buyer"]
+    amount = deals[did]["amount"]
+    
+    if users[buyer]["hold"] >= amount:
+        users[buyer]["hold"] -= amount
+        users[buyer]["balance"] += amount
+        await m.answer(f"Баланс жертвы разблокирован на {amount}.")
+        await bot.send_message(buyer, f"✅ Холд по сделке #{did} снят. Средства {amount} зачислены на ваш баланс. Вы можете вывести их.")
+    else:
+        await m.answer("Ошибка: на холде недостаточно средств.")
 
 @dp.callback_query(F.data == "bal")
 async def bal(c: CallbackQuery):
-    u = users.get(c.from_user.id, {"balance": 0.0})
-    await c.message.answer(f"💰 Баланс: {u['balance']}")
+    u = users.get(c.from_user.id, {"balance": 0.0, "hold": 0.0})
+    text = f"💰 Ваш баланс: {u['balance']}\n"
+    if u['hold'] > 0:
+        text += f"⏳ В холде (Trade Hold): {u['hold']}\n\n"
+        text += "Ваши средства защищены системой безопасности Steam. Ожидайте снятия блокировки (до 7 дней)."
+    await c.message.answer(text)
     await c.answer()
 
 @dp.callback_query(F.data == "wd")
