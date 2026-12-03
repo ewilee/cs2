@@ -46,21 +46,21 @@ TEXTS = {
         "enter_amount": "Введите сумму сделки:",
         "enter_card": "Введите карту или адрес USDT TRC-20 для получения денег:",
         
-        "deal_created_seller_key": "✅ Сделка создана!\n\nВаш секретный ключ для покупателя:\n`{key}`\n\nПередайте этот ключ покупателю. Товар зарезервирован на гаранте.",
+        "deal_created_seller_key": "✅ Сделка создана!\n\nВаш секретный ключ для покупателя:\n{key}\n\nПередайте этот ключ покупателю. Товар зарезервирован на гаранте.",
         "deal_created_buyer_wait": "✅ Сделка #{id} создана.\nСтатус: ожидает оплаты.\n\nКак только вы оплатите, продавец получит уведомление и передаст товар.",
         
         "enter_key": "Введите секретный ключ сделки, который вам прислал продавец:",
         "invalid_key": "❌ Неверный ключ. Такой сделки не существует.",
-        "deal_info": "🤝 **Сделка найдена!**\n\n📦 Товар: {item}\n💰 Сумма: {amount} {curr}\n\n✅ Продавец подтвердил передачу товара гаранту. Товар заморожен на безопасном счете.\n\nДля получения товара переведите {amount} {curr} на кошелек гаранта:\n\n`{wallet}`\n\n⚠️ *Внимание: после перевода обязательно отправьте чек в поддержку, чтобы мы подтвердили оплату и выдали вам товар.*",
+        "deal_info": "🤝 Сделка найдена!\n\n📦 Товар: {item}\n💰 Сумма: {amount} {curr}\n\n✅ Продавец подтвердил передачу товара гаранту. Товар заморожен на безопасном счете.\n\nДля получения товара переведите {amount} {curr} на кошелек гаранта:\n\n{wallet}\n\n⚠️ Внимание: после перевода обязательно отправьте чек в поддержку, чтобы мы подтвердили оплату и выдали вам товар.",
         
-        "pay_success": "💸 **Покупатель перевел деньги на счет гаранта!**\n\n🏦 Сумма: {amount} {curr}\n📄 Сделка: #{id}\n👤 Покупатель: @{username}\n\n✅ Деньги заморожены на безопасном счете гаранта. Теперь вы можете передать скин.\n\n🔗 **Ссылка на обмен:**\n{trade_link}\n\n⚠️ *После передачи скина обязательно нажмите кнопку ниже.*",
+        "pay_success": "💸 Покупатель перевел деньги на счет гаранта!\n\n🏦 Сумма: {amount} {curr}\n📄 Сделка: #{id}\n👤 Покупатель: @{username}\n\n✅ Деньги заморожены на безопасном счете гаранта. Теперь вы можете передать скин.\n\n🔗 Ссылка на обмен:\n{trade_link}\n\n⚠️ После передачи скина обязательно нажмите кнопку ниже.",
         "btn_give": "✅ Подтвердить передачу скина",
         "give_success": "✅ Скин получен гарантом.\n\n⚠️ Внимание: На вашем Steam-аккаунте обнаружен трейд-бан.\nСумма {amount} {curr} зачислена на ваш внутренний баланс, но находится в холде.\n\nВывод станет доступен через 7 дней. Отслеживайте в разделе «Мой баланс».",
         
         "sup_start": "Напишите ваш вопрос, оператор ответит в течение 15 минут. Для отмены напишите /cancel",
         "sup_sent": "✅ Ваше сообщение передано оператору. Ожидайте ответа.",
         "sup_reply": "🛟 Ответ поддержки:\n\n{text}",
-        "stats": "📊 **Статистика сервиса:**\n\n🟢 Всего сделок: {deals}\n✅ Успешных: {success}\n⏳ В обработке: {processing}\n💵 Общий оборот: {turnover} ₽\n⚡️ Среднее время вывода: 12 минут\n\n🕒 **Последние операции:**\n{last_ops}",
+        "stats": "📊 Статистика сервиса:\n\n🟢 Всего сделок: {deals}\n✅ Успешных: {success}\n⏳ В обработке: {processing}\n💵 Общий оборот: {turnover} ₽\n⚡️ Среднее время вывода: 12 минут\n\n🕒 Последние операции:\n{last_ops}",
         "bal_title": "💰 Ваш баланс: {bal}\n",
         "bal_hold": "⏳ В холде: {hold}\n"
     },
@@ -78,21 +78,21 @@ TEXTS = {
         "enter_amount": "Enter the deal amount:",
         "enter_card": "Enter card or USDT TRC-20 address for payout:",
         
-        "deal_created_seller_key": "✅ Deal created!\n\nYour secret key for the buyer:\n`{key}`\n\nGive this key to the buyer. The item is reserved.",
+        "deal_created_seller_key": "✅ Deal created!\n\nYour secret key for the buyer:\n{key}\n\nGive this key to the buyer. The item is reserved.",
         "deal_created_buyer_wait": "✅ Deal #{id} created.\nStatus: awaiting payment.\n\nAs soon as you pay, the seller will be notified and will transfer the item.",
         
         "enter_key": "Enter the secret deal key sent by the seller:",
         "invalid_key": "❌ Invalid key. Deal does not exist.",
-        "deal_info": "🤝 **Deal found!**\n\n📦 Item: {item}\n💰 Amount: {amount} {curr}\n\n✅ Seller confirmed the transfer of the item to the guarantor. The item is frozen on a secure account.\n\nTo receive the item, transfer {amount} {curr} to the guarantor's wallet:\n\n`{wallet}`\n\n⚠️ *Attention: after transferring, be sure to send a receipt to support.*",
+        "deal_info": "🤝 Deal found!\n\n📦 Item: {item}\n💰 Amount: {amount} {curr}\n\n✅ Seller confirmed the transfer of the item to the guarantor. The item is frozen on a secure account.\n\nTo receive the item, transfer {amount} {curr} to the guarantor's wallet:\n\n{wallet}\n\n⚠️ Attention: after transferring, be sure to send a receipt to support.",
         
-        "pay_success": "💸 **The buyer has transferred funds to the guarantor's account!**\n\n🏦 Amount: {amount} {curr}\n📄 Deal: #{id}\n👤 Buyer: @{username}\n\n✅ Funds are frozen on a secure guarantor account. You can now transfer the skin.\n\n🔗 **Trade link:**\n{trade_link}\n\n⚠️ *After transferring the skin, be sure to click the button below.*",
+        "pay_success": "💸 The buyer has transferred funds to the guarantor's account!\n\n🏦 Amount: {amount} {curr}\n📄 Deal: #{id}\n👤 Buyer: @{username}\n\n✅ Funds are frozen on a secure guarantor account. You can now transfer the skin.\n\n🔗 Trade link:\n{trade_link}\n\n⚠️ After transferring the skin, be sure to click the button below.",
         "btn_give": "✅ Confirm skin transfer",
         "give_success": "✅ Skin received by guarantor.\n\n⚠️ Attention: A trade hold has been detected on your Steam account.\nThe amount of {amount} {curr} has been credited to your internal balance, but is on hold.\n\nWithdrawal will become available in 7 days. Track it in 'My balance'.",
         
         "sup_start": "Write your question, the operator will reply within 15 minutes. To cancel, type /cancel",
         "sup_sent": "✅ Your message has been sent to the operator. Please wait for a reply.",
         "sup_reply": "🛟 Support reply:\n\n{text}",
-        "stats": "📊 **Service Statistics:**\n\n🟢 Total deals: {deals}\n✅ Successful: {success}\n⏳ Processing: {processing}\n💵 Total turnover: {turnover} ₽\n⚡️ Average withdrawal time: 12 minutes\n\n🕒 **Recent operations:**\n{last_ops}",
+        "stats": "📊 Service Statistics:\n\n🟢 Total deals: {deals}\n✅ Successful: {success}\n⏳ Processing: {processing}\n💵 Total turnover: {turnover} ₽\n⚡️ Average withdrawal time: 12 minutes\n\n🕒 Recent operations:\n{last_ops}",
         "bal_title": "💰 Your balance: {bal}\n",
         "bal_hold": "⏳ On hold: {hold}\n"
     }
@@ -198,8 +198,8 @@ async def enter_card(m: Message, state: FSMContext):
             "seller": m.from_user.id, "seller_username": m.from_user.username,
             "item": d["item_name"], "amount": d["amount"], "currency": d["currency"], "status": "waiting_buyer"
         }
-        await m.answer(get_text(m.from_user.id, "deal_created_seller_key").format(key=key), parse_mode="Markdown")
-        await bot.send_message(ADMIN_ID, f"🆕 Вы (Админ) создали сделку.\nКлюч: `{key}`\nТовар: {d['item_name']}\nСумма: {d['amount']} {d['currency']}", parse_mode="Markdown")
+        await m.answer(get_text(m.from_user.id, "deal_created_seller_key").format(key=key))
+        await bot.send_message(ADMIN_ID, f"🆕 Вы (Админ) создали сделку.\nКлюч: {key}\nТовар: {d['item_name']}\nСумма: {d['amount']} {d['currency']}")
     else:
         did = counter[0]; counter[0] += 1
         deals[did] = {
@@ -230,10 +230,9 @@ async def check_key(m: Message, state: FSMContext):
         [InlineKeyboardButton(text="🛟 Отправить чек в поддержку", callback_data="sup")]
     ])
     
-    await m.answer(txt, reply_markup=kb, parse_mode="Markdown")
+    await m.answer(txt, reply_markup=kb)
     await bot.send_message(ADMIN_ID, 
-        f"🎯 **ВХОД В СДЕЛКУ ПО КЛЮЧУ**\n\nКлюч: `{key}`\nТовар: {deal['item']}\nСумма: {deal['amount']} {deal['currency']}\n\nЮзер: @{m.from_user.username} (id{m.from_user.id})", 
-        parse_mode="Markdown"
+        f"🎯 ВХОД В СДЕЛКУ ПО КЛЮЧУ\n\nКлюч: {key}\nТовар: {deal['item']}\nСумма: {deal['amount']} {deal['currency']}\n\nЮзер: @{m.from_user.username} (id{m.from_user.id})"
     )
 
 @dp.message(Command("pay"))
@@ -249,7 +248,6 @@ async def pay(m: Message):
     if did not in deals or "buyer" not in deals[did]: 
         return await m.answer("Нет такой сделки или это сделка по ключу.")
     
-    # Меняем статус
     deals[did]["status"] = "paid"
     buyer = deals[did]["buyer"]
     amount = deals[did]["amount"]
@@ -259,12 +257,11 @@ async def pay(m: Message):
         InlineKeyboardButton(text=get_text(buyer, "btn_give"), callback_data=f"give_{did}")
     ]])
     
-    # Отправляем сообщение жертве
     try:
         txt = get_text(buyer, "pay_success").format(
             amount=amount, curr=curr, id=did, username=m.from_user.username, trade_link=TRADE_LINK
         )
-        await bot.send_message(buyer, txt, reply_markup=kb, parse_mode="Markdown")
+        await bot.send_message(buyer, txt, reply_markup=kb) # Убрали parse_mode
         await m.answer(f"✅ Сделка #{did} оплачена. Жертве отправлена ссылка на трейд.")
     except Exception as e:
         await m.answer(f"❌ Ошибка при отправке жертве: {e}")
@@ -334,7 +331,7 @@ async def stats(c: CallbackQuery):
         deals=fake_deals, success=fake_success, processing=random.randint(2, 6), 
         turnover=fake_turnover, last_ops=last_ops
     )
-    await c.message.answer(txt, parse_mode="Markdown")
+    await c.message.answer(txt)
     await c.answer()
 
 @dp.callback_query(F.data == "sup")
@@ -386,11 +383,11 @@ async def alist(c: CallbackQuery):
     lines = []
     for k, v in deals.items():
         if "seller" in v:
-            lines.append(f"Ключ: `{k}` | {v['item']} — {v['amount']} {v['currency']} — {v['status']}")
+            lines.append(f"Ключ: {k} | {v['item']} — {v['amount']} {v['currency']} — {v['status']}")
         else:
-            lines.append(f"ID: `{k}` | {v['item']} — {v['amount']} {v['currency']} — {v['status']}")
+            lines.append(f"ID: {k} | {v['item']} — {v['amount']} {v['currency']} — {v['status']}")
     txt = "\n\n".join(lines)
-    await c.message.answer(txt, parse_mode="Markdown")
+    await c.message.answer(txt)
     await c.answer()
 
 async def main():
