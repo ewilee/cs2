@@ -13,18 +13,15 @@ bot = Bot(BOT_TOKEN); dp = Dispatcher()
 deals = {} 
 users = {} 
 
-# Состояния для создания сделки (Продавец)
 class Deal(StatesGroup):
     role = State()
     currency = State()
     item_name = State()
     amount = State()
 
-# Состояния для покупателя
 class BuyerJoin(StatesGroup):
     enter_key = State()
 
-# Поддержка
 class Support(StatesGroup):
     waiting_for_msg = State()
 
@@ -35,7 +32,6 @@ TEXTS = {
     "ru": {
         "start": "💱 WHY OTC — гарант обмена.\n14 852 успешных сделок. Поддержка 24/7.\n\nВыберите действие:",
         "btn_new": "🆕 Создать сделку",
-        "btn_buy": "🛒 Я покупатель (Ввести ключ)",
         "btn_bal": "💰 Мой баланс",
         "btn_stats": "📊 Статистика",
         "btn_sup": "🛟 Поддержка",
@@ -59,7 +55,6 @@ TEXTS = {
     "en": {
         "start": "💱 WHY OTC — trade guarantor.\n14 852 successful deals. Support 24/7.\n\nChoose an action:",
         "btn_new": "🆕 Create deal",
-        "btn_buy": "🛒 I am a buyer (Enter key)",
         "btn_bal": "💰 My balance",
         "btn_stats": "📊 Statistics",
         "btn_sup": "🛟 Support",
@@ -91,7 +86,6 @@ def menu(uid):
     t = TEXTS[lang]
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text=t["btn_new"], callback_data="new")],
-        [InlineKeyboardButton(text=t["btn_buy"], callback_data="new_buy")],
         [InlineKeyboardButton(text=t["btn_bal"], callback_data="bal"), InlineKeyboardButton(text=t["btn_stats"], callback_data="stats")],
         [InlineKeyboardButton(text=t["btn_sup"], callback_data="sup")],
     ])
@@ -115,7 +109,6 @@ def admin_menu():
         [InlineKeyboardButton(text="📋 Сделки", callback_data="alist")],
     ])
 
-# --- СТАРТ И ЯЗЫК ---
 @dp.message(CommandStart())
 async def start(m: Message):
     if m.from_user.id not in users:
@@ -135,7 +128,6 @@ async def set_lang(c: CallbackQuery):
     await c.message.answer(get_text(c.from_user.id, "start"), reply_markup=menu(c.from_user.id))
     await c.answer()
 
-# --- СОЗДАНИЕ СДЕЛКИ (РОЛЬ) ---
 @dp.callback_query(F.data == "new")
 async def new_deal(c: CallbackQuery, state: FSMContext):
     await state.set_state(Deal.role)
@@ -146,8 +138,13 @@ async def new_deal(c: CallbackQuery, state: FSMContext):
 async def choose_role(c: CallbackQuery, state: FSMContext):
     role = c.data.split("_")[1]
     await state.update_data(role=role)
-    await state.set_state(Deal.currency)
-    await c.message.answer(get_text(c.from_user.id, "choose_curr"), reply_markup=currency_menu())
+    
+    if role == "buyer":
+        await state.set_state(BuyerJoin.enter_key)
+        await c.message.answer(get_text(c.from_user.id, "enter_key"))
+    else:
+        await state.set_state(Deal.currency)
+        await c.message.answer(get_text(c.from_user.id, "choose_curr"), reply_markup=currency_menu())
     await c.answer()
 
 @dp.callback_query(Deal.currency, F.data.startswith("cur_"))
@@ -178,13 +175,6 @@ async def enter_amount(m: Message, state: FSMContext):
     await m.answer(get_text(m.from_user.id, "deal_created").format(key=key), parse_mode="Markdown")
     await bot.send_message(ADMIN_ID, f"🆕 Вы создали сделку.\nКлюч: `{key}`\nТовар: {d['item_name']}\nСумма: {amt} {d['currency']}", parse_mode="Markdown")
 
-# --- ВХОД В СДЕЛКУ (ПОКУПАТЕЛЬ) ---
-@dp.callback_query(F.data == "new_buy")
-async def new_buy(c: CallbackQuery, state: FSMContext):
-    await state.set_state(BuyerJoin.enter_key)
-    await c.message.answer(get_text(c.from_user.id, "enter_key"))
-    await c.answer()
-
 @dp.message(BuyerJoin.enter_key)
 async def check_key(m: Message, state: FSMContext):
     key = m.text.strip()
@@ -208,7 +198,6 @@ async def check_key(m: Message, state: FSMContext):
         parse_mode="Markdown"
     )
 
-# --- ОСТАЛЬНОЕ ---
 @dp.callback_query(F.data == "bal")
 async def bal(c: CallbackQuery):
     u = users.get(c.from_user.id, {"balance": 0.0})
