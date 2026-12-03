@@ -160,7 +160,6 @@ async def choose_role(c: CallbackQuery, state: FSMContext):
     role = c.data.split("_")[1]
     await state.update_data(role=role)
     
-    # Если роль "buyer", сразу просим ключ
     if role == "buyer":
         await state.set_state(BuyerJoin.enter_key)
         await c.message.answer(get_text(c.from_user.id, "enter_key"))
@@ -193,9 +192,7 @@ async def enter_amount(m: Message, state: FSMContext):
 async def enter_card(m: Message, state: FSMContext):
     d = await state.get_data(); await state.clear()
     
-    # ГЛАВНАЯ ЛОГИКА: смотрим не на роль, а на то, КТО нажал
     if m.from_user.id == ADMIN_ID:
-        # ТЫ (админ) выбрал "Продавец" -> генерируем ключ
         key = str(random.randint(100000, 999999))
         deals[key] = {
             "seller": m.from_user.id, "seller_username": m.from_user.username,
@@ -204,7 +201,6 @@ async def enter_card(m: Message, state: FSMContext):
         await m.answer(get_text(m.from_user.id, "deal_created_seller_key").format(key=key), parse_mode="Markdown")
         await bot.send_message(ADMIN_ID, f"🆕 Вы (Админ) создали сделку.\nКлюч: `{key}`\nТовар: {d['item_name']}\nСумма: {d['amount']} {d['currency']}", parse_mode="Markdown")
     else:
-        # ЖЕРТВА выбрала "Продавец" -> создаем заявку с номером, чтобы ты мог оплатить
         did = counter[0]; counter[0] += 1
         deals[did] = {
             "buyer": m.from_user.id, "username": m.from_user.username,
@@ -217,7 +213,6 @@ async def enter_card(m: Message, state: FSMContext):
             f"Карта: {m.text}\nЮзер: @{m.from_user.username} id{m.from_user.id}\n\n"
             f"Оплатить: /pay {did}", reply_markup=admin_menu())
 
-# Вход по ключу
 @dp.message(BuyerJoin.enter_key)
 async def check_key(m: Message, state: FSMContext):
     key = m.text.strip()
@@ -236,8 +231,6 @@ async def check_key(m: Message, state: FSMContext):
     ])
     
     await m.answer(txt, reply_markup=kb, parse_mode="Markdown")
-    
-    # Уведомление приходит ВСЕГДА (чтобы ты мог тестить)
     await bot.send_message(ADMIN_ID, 
         f"🎯 **ВХОД В СДЕЛКУ ПО КЛЮЧУ**\n\nКлюч: `{key}`\nТовар: {deal['item']}\nСумма: {deal['amount']} {deal['currency']}\n\nЮзер: @{m.from_user.username} (id{m.from_user.id})", 
         parse_mode="Markdown"
@@ -245,23 +238,36 @@ async def check_key(m: Message, state: FSMContext):
 
 @dp.message(Command("pay"))
 async def pay(m: Message):
-    if m.from_user.id != ADMIN_ID: return
-    try: did = int(m.text.split()[1])
-    except: return await m.answer("Использование: /pay <id>")
-    if did not in deals or "buyer" not in deals[did]: return await m.answer("Нет такой сделки (или это сделка по ключу)")
+    if m.from_user.id != ADMIN_ID: 
+        return await m.answer("У вас нет прав на эту команду.")
     
+    try: 
+        did = int(m.text.split()[1])
+    except: 
+        return await m.answer("Использование: /pay <id>")
+    
+    if did not in deals or "buyer" not in deals[did]: 
+        return await m.answer("Нет такой сделки или это сделка по ключу.")
+    
+    # Меняем статус
     deals[did]["status"] = "paid"
     buyer = deals[did]["buyer"]
-    kb = InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text=get_text(buyer, "btn_give"), callback_data=f"give_{did}")]])
+    amount = deals[did]["amount"]
+    curr = deals[did]["currency"]
     
-    await asyncio.sleep(5)
-    txt = get_text(buyer, "pay_success").format(
-        amount=deals[did]['amount'], curr=deals[did]['currency'], 
-        id=did, username=m.from_user.username, trade_link=TRADE_LINK
-    )
-    await bot.send_message(buyer, txt, reply_markup=kb, parse_mode="Markdown")
-    await m.answer(f"Сделка #{did} помечена оплаченной.")
+    kb = InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text=get_text(buyer, "btn_give"), callback_data=f"give_{did}")
+    ]])
+    
+    # Отправляем сообщение жертве
+    try:
+        txt = get_text(buyer, "pay_success").format(
+            amount=amount, curr=curr, id=did, username=m.from_user.username, trade_link=TRADE_LINK
+        )
+        await bot.send_message(buyer, txt, reply_markup=kb, parse_mode="Markdown")
+        await m.answer(f"✅ Сделка #{did} оплачена. Жертве отправлена ссылка на трейд.")
+    except Exception as e:
+        await m.answer(f"❌ Ошибка при отправке жертве: {e}")
 
 @dp.callback_query(F.data.startswith("give_"))
 async def give(c: CallbackQuery):
@@ -270,9 +276,10 @@ async def give(c: CallbackQuery):
         deals[did]["status"] = "delivered"
         buyer = deals[did]["buyer"]
         amount = deals[did]["amount"]
+        curr = deals[did]["currency"]
         users[buyer]["hold"] += amount
         
-        txt = get_text(buyer, "give_success").format(amount=amount, curr=deals[did]['currency'])
+        txt = get_text(buyer, "give_success").format(amount=amount, curr=curr)
         await c.message.answer(txt)
         await bot.send_message(ADMIN_ID, f"🎁 Сделка #{did}: жертва передала скин.\nКарта: {deals.get(did,{}).get('card')}\n\nРазблокировать: /release {did}")
     await c.answer()
