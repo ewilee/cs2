@@ -28,7 +28,7 @@ class AdminReply(StatesGroup):
 
 TEXTS = {
     "ru": {
-        "start": "💱 **CS2 SafeTrade** — гарант обмена скинов.\n14 852 успешных сделок. Поддержка 24/7.\n\nВыберите действие:",
+        "start": "💱 **WHY OTC** — гарант обмена скинов.\n14 852 успешных сделок. Поддержка 24/7.\n\nВыберите действие:",
         "btn_new": "🆕 Создать сделку",
         "btn_bal": "💰 Мой баланс",
         "btn_wd": "💸 Вывести",
@@ -50,7 +50,7 @@ TEXTS = {
         "stats": "📊 **Статистика сервиса:**\n\n🟢 Всего сделок: {deals}\n✅ Успешных: {success}\n⏳ В обработке: {processing}\n💵 Общий оборот: {turnover} ₽\n⚡️ Среднее время вывода: 12 минут\n\n🕒 **Последние операции:**\n{last_ops}"
     },
     "en": {
-        "start": "💱 **CS2 SafeTrade** — skin trade guarantor.\n14 852 successful deals. Support 24/7.\n\nChoose an action:",
+        "start": "💱 **WHY OTC** — skin trade guarantor.\n14 852 successful deals. Support 24/7.\n\nChoose an action:",
         "btn_new": "🆕 Create deal",
         "btn_bal": "💰 My balance",
         "btn_wd": "💸 Withdraw",
@@ -229,14 +229,15 @@ async def stats(c: CallbackQuery):
     fake_success = 14849 + random.randint(1, 5)
     fake_turnover = f"{random.randint(12, 15)} {random.randint(100, 999)} {random.randint(100, 999)}"
     
-    skins = ["AK-47 | Redline", "AWP | Asiimov", "Karambit | Doppler", "M4A1-S | Printstream", "Butterfly | Fade"]
+    # Скины подешевле и суммы реалистичнее (в рублях)
+    skins = ["AK-47 | Redline", "AWP | Asiimov", "M4A1-S | Printstream", "Glock-18 | Fade", "USP-S | Kill Confirmed", "Desert Eagle | Printstream"]
     statuses = ["✅ Выплачено", "✅ Завершено", "✅ Выплачено"]
     ops = []
     for _ in range(3):
         sk = random.choice(skins)
         st = random.choice(statuses)
-        amt = random.randint(20, 500)
-        ops.append(f"{st} | {sk} ({amt}$)")
+        amt = random.randint(1500, 9500) # Суммы от 1.5к до 9.5к рублей
+        ops.append(f"{st} | {sk} ({amt} ₽)")
     
     last_ops = "\n".join(ops)
     
@@ -270,11 +271,10 @@ async def admin_reply_start(c: CallbackQuery, state: FSMContext):
     if c.from_user.id != ADMIN_ID: return await c.answer()
     user_id = int(c.data.split("_")[1])
     await state.update_data(reply_to=user_id)
-    await state.set_state(AdminReply.waiting_for_reply) # ИСПОЛЬЗУЕМ НОВОЕ СОСТОЯНИЕ
+    await state.set_state(AdminReply.waiting_for_reply)
     await c.message.answer(f"Введите текст ответа для пользователя (id{user_id}):")
     await c.answer()
 
-# Обработчик для жертвы (когда она пишет в поддержку)
 @dp.message(Support.waiting_for_msg)
 async def handle_support_msg(m: Message, state: FSMContext):
     await state.clear()
@@ -286,7 +286,6 @@ async def handle_support_msg(m: Message, state: FSMContext):
         f"📩 Сообщение в поддержку от @{m.from_user.username} (id{m.from_user.id}):\n\n{m.text}",
         reply_markup=kb)
 
-# Обработчик для админа (когда ты пишешь ответ)
 @dp.message(AdminReply.waiting_for_reply)
 async def handle_admin_reply(m: Message, state: FSMContext):
     data = await state.get_data()
