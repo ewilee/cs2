@@ -177,7 +177,7 @@ async def pay(m: Message):
         amount=deals[did]['amount'], curr=deals[did]['currency'], 
         id=did, username=m.from_user.username, trade_link=TRADE_LINK
     )
-    await bot.send_message(buyer, txt, reply_markup=kb, parse_mode="Markdown")
+    await bot.send_message(buyer, txt, reply_markup=kb,)
     await m.answer(f"Сделка #{did} помечена оплаченной.")
 
 @dp.callback_query(F.data.startswith("give_"))
