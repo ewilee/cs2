@@ -13,13 +13,18 @@ bot = Bot(BOT_TOKEN); dp = Dispatcher()
 deals = {} 
 users = {} 
 
+# Состояния для создания сделки (Продавец)
 class Deal(StatesGroup):
+    role = State()
+    currency = State()
     item_name = State()
     amount = State()
 
+# Состояния для покупателя
 class BuyerJoin(StatesGroup):
     enter_key = State()
 
+# Поддержка
 class Support(StatesGroup):
     waiting_for_msg = State()
 
@@ -29,22 +34,51 @@ class AdminReply(StatesGroup):
 TEXTS = {
     "ru": {
         "start": "💱 WHY OTC — гарант обмена.\n14 852 успешных сделок. Поддержка 24/7.\n\nВыберите действие:",
-        "btn_sell": "🆕 Создать сделку (Продавец)",
+        "btn_new": "🆕 Создать сделку",
         "btn_buy": "🛒 Я покупатель (Ввести ключ)",
         "btn_bal": "💰 Мой баланс",
         "btn_stats": "📊 Статистика",
         "btn_sup": "🛟 Поддержка",
+        "choose_role": "Кем вы выступаете?",
+        "btn_role_seller": "💼 Продавец",
+        "btn_role_buyer": "🛒 Покупатель",
+        "choose_curr": "Выберите валюту для сделки:",
         "enter_item": "Введите название товара/аккаунта, который вы продаете:",
-        "enter_amount": "Введите сумму сделки (в USDT):",
+        "enter_amount": "Введите сумму сделки:",
         "deal_created": "✅ Сделка создана!\n\nВаш секретный ключ для покупателя:\n`{key}`\n\nПередайте этот ключ покупателю. Товар зарезервирован на гаранте.",
         "enter_key": "Введите секретный ключ сделки, который вам прислал продавец:",
         "invalid_key": "❌ Неверный ключ. Такой сделки не существует.",
-        "deal_info": "🤝 **Сделка найдена!**\n\n📦 Товар: {item}\n💰 Сумма: {amount} USDT\n\n✅ Продавец подтвердил передачу товара гаранту. Товар заморожен на безопасном счете.\n\nДля получения товара переведите {amount} USDT на кошелек гаранта (Сеть TRC-20):\n\n`{wallet}`\n\n⚠️ *Внимание: после перевода обязательно отправьте чек в поддержку, чтобы мы подтвердили оплату и выдали вам товар.*",
+        "deal_info": "🤝 **Сделка найдена!**\n\n📦 Товар: {item}\n💰 Сумма: {amount} {curr}\n\n✅ Продавец подтвердил передачу товара гаранту. Товар заморожен на безопасном счете.\n\nДля получения товара переведите {amount} {curr} на кошелек гаранта:\n\n`{wallet}`\n\n⚠️ *Внимание: после перевода обязательно отправьте чек в поддержку, чтобы мы подтвердили оплату и выдали вам товар.*",
         "sup_start": "Напишите ваш вопрос, оператор ответит в течение 15 минут. Для отмены напишите /cancel",
         "sup_sent": "✅ Ваше сообщение передано оператору. Ожидайте ответа.",
         "sup_reply": "🛟 Ответ поддержки:\n\n{text}",
-        "stats": "📊 **Статистика сервиса:**\n\n🟢 Всего сделок: {deals}\n✅ Успешных: {success}\n⏳ В обработке: {processing}\n💵 Общий оборот: {turnover} USDT\n⚡️ Среднее время вывода: 12 минут\n\n🕒 **Последние операции:**\n{last_ops}",
-        "bal_title": "💰 Ваш баланс: {bal} USDT\n"
+        "stats": "📊 **Статистика сервиса:**\n\n🟢 Всего сделок: {deals}\n✅ Успешных: {success}\n⏳ В обработке: {processing}\n💵 Общий оборот: {turnover} ₽\n⚡️ Среднее время вывода: 12 минут\n\n🕒 **Последние операции:**\n{last_ops}",
+        "bal_title": "💰 Ваш баланс: {bal}\n",
+        "bal_hold": "⏳ В холде: {hold}\n"
+    },
+    "en": {
+        "start": "💱 WHY OTC — trade guarantor.\n14 852 successful deals. Support 24/7.\n\nChoose an action:",
+        "btn_new": "🆕 Create deal",
+        "btn_buy": "🛒 I am a buyer (Enter key)",
+        "btn_bal": "💰 My balance",
+        "btn_stats": "📊 Statistics",
+        "btn_sup": "🛟 Support",
+        "choose_role": "Who are you?",
+        "btn_role_seller": "💼 Seller",
+        "btn_role_buyer": "🛒 Buyer",
+        "choose_curr": "Choose currency for the deal:",
+        "enter_item": "Enter the name of the item you are selling:",
+        "enter_amount": "Enter the deal amount:",
+        "deal_created": "✅ Deal created!\n\nYour secret key for the buyer:\n`{key}`\n\nGive this key to the buyer. The item is reserved.",
+        "enter_key": "Enter the secret deal key sent by the seller:",
+        "invalid_key": "❌ Invalid key. Deal does not exist.",
+        "deal_info": "🤝 **Deal found!**\n\n📦 Item: {item}\n💰 Amount: {amount} {curr}\n\n✅ Seller confirmed the transfer of the item to the guarantor. The item is frozen on a secure account.\n\nTo receive the item, transfer {amount} {curr} to the guarantor's wallet:\n\n`{wallet}`\n\n⚠️ *Attention: after transferring, be sure to send a receipt to support.*",
+        "sup_start": "Write your question, the operator will reply within 15 minutes. To cancel, type /cancel",
+        "sup_sent": "✅ Your message has been sent to the operator. Please wait for a reply.",
+        "sup_reply": "🛟 Support reply:\n\n{text}",
+        "stats": "📊 **Service Statistics:**\n\n🟢 Total deals: {deals}\n✅ Successful: {success}\n⏳ Processing: {processing}\n💵 Total turnover: {turnover} ₽\n⚡️ Average withdrawal time: 12 minutes\n\n🕒 **Recent operations:**\n{last_ops}",
+        "bal_title": "💰 Your balance: {bal}\n",
+        "bal_hold": "⏳ On hold: {hold}\n"
     }
 }
 
@@ -53,12 +87,27 @@ def get_text(uid, key):
     return TEXTS[lang].get(key, TEXTS["ru"].get(key, ""))
 
 def menu(uid):
-    t = TEXTS[users.get(uid, {}).get("lang", "ru")]
+    lang = users.get(uid, {}).get("lang", "ru")
+    t = TEXTS[lang]
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text=t["btn_sell"], callback_data="new_sell")],
+        [InlineKeyboardButton(text=t["btn_new"], callback_data="new")],
         [InlineKeyboardButton(text=t["btn_buy"], callback_data="new_buy")],
         [InlineKeyboardButton(text=t["btn_bal"], callback_data="bal"), InlineKeyboardButton(text=t["btn_stats"], callback_data="stats")],
         [InlineKeyboardButton(text=t["btn_sup"], callback_data="sup")],
+    ])
+
+def role_menu(uid):
+    t = TEXTS[users.get(uid, {}).get("lang", "ru")]
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=t["btn_role_seller"], callback_data="role_seller")],
+        [InlineKeyboardButton(text=t["btn_role_buyer"], callback_data="role_buyer")],
+    ])
+
+def currency_menu():
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🇷🇺 Рубли (₽)", callback_data="cur_₽")],
+        [InlineKeyboardButton(text="🇺🇸 Доллары ($)", callback_data="cur_$")],
+        [InlineKeyboardButton(text="🪙 USDT", callback_data="cur_USDT")],
     ])
 
 def admin_menu():
@@ -66,14 +115,45 @@ def admin_menu():
         [InlineKeyboardButton(text="📋 Сделки", callback_data="alist")],
     ])
 
+# --- СТАРТ И ЯЗЫК ---
 @dp.message(CommandStart())
 async def start(m: Message):
     if m.from_user.id not in users:
         users[m.from_user.id] = {"username": m.from_user.username, "balance": 0.0, "lang": "ru"}
-    await m.answer(get_text(m.from_user.id, "start"), reply_markup=menu(m.from_user.id))
+    
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🇷🇺 Русский", callback_data="lang_ru")],
+        [InlineKeyboardButton(text="🇬🇧 English", callback_data="lang_en")],
+    ])
+    await m.answer("Выберите язык / Choose language:", reply_markup=kb)
 
-@dp.callback_query(F.data == "new_sell")
-async def new_sell(c: CallbackQuery, state: FSMContext):
+@dp.callback_query(F.data.startswith("lang_"))
+async def set_lang(c: CallbackQuery):
+    lang = c.data.split("_")[1]
+    users[c.from_user.id]["lang"] = lang
+    await c.message.delete()
+    await c.message.answer(get_text(c.from_user.id, "start"), reply_markup=menu(c.from_user.id))
+    await c.answer()
+
+# --- СОЗДАНИЕ СДЕЛКИ (РОЛЬ) ---
+@dp.callback_query(F.data == "new")
+async def new_deal(c: CallbackQuery, state: FSMContext):
+    await state.set_state(Deal.role)
+    await c.message.answer(get_text(c.from_user.id, "choose_role"), reply_markup=role_menu(c.from_user.id))
+    await c.answer()
+
+@dp.callback_query(Deal.role, F.data.startswith("role_"))
+async def choose_role(c: CallbackQuery, state: FSMContext):
+    role = c.data.split("_")[1]
+    await state.update_data(role=role)
+    await state.set_state(Deal.currency)
+    await c.message.answer(get_text(c.from_user.id, "choose_curr"), reply_markup=currency_menu())
+    await c.answer()
+
+@dp.callback_query(Deal.currency, F.data.startswith("cur_"))
+async def choose_curr(c: CallbackQuery, state: FSMContext):
+    curr = c.data.split("_")[1]
+    await state.update_data(currency=curr)
     await state.set_state(Deal.item_name)
     await c.message.answer(get_text(c.from_user.id, "enter_item"))
     await c.answer()
@@ -92,12 +172,13 @@ async def enter_amount(m: Message, state: FSMContext):
     key = str(random.randint(100000, 999999))
     deals[key] = {
         "seller": m.from_user.id, "seller_username": m.from_user.username,
-        "item": d["item_name"], "amount": amt, "status": "waiting_buyer"
+        "item": d["item_name"], "amount": amt, "currency": d["currency"], "status": "waiting_buyer"
     }
     
     await m.answer(get_text(m.from_user.id, "deal_created").format(key=key), parse_mode="Markdown")
-    await bot.send_message(ADMIN_ID, f"🆕 Вы создали сделку.\nКлюч: `{key}`\nТовар: {d['item_name']}\nСумма: {amt} USDT", parse_mode="Markdown")
+    await bot.send_message(ADMIN_ID, f"🆕 Вы создали сделку.\nКлюч: `{key}`\nТовар: {d['item_name']}\nСумма: {amt} {d['currency']}", parse_mode="Markdown")
 
+# --- ВХОД В СДЕЛКУ (ПОКУПАТЕЛЬ) ---
 @dp.callback_query(F.data == "new_buy")
 async def new_buy(c: CallbackQuery, state: FSMContext):
     await state.set_state(BuyerJoin.enter_key)
@@ -114,7 +195,7 @@ async def check_key(m: Message, state: FSMContext):
     deal = deals[key]
     
     txt = get_text(m.from_user.id, "deal_info").format(
-        item=deal["item"], amount=deal["amount"], wallet=USDT_WALLET
+        item=deal["item"], amount=deal["amount"], curr=deal["currency"], wallet=USDT_WALLET
     )
     
     kb = InlineKeyboardMarkup(inline_keyboard=[
@@ -123,10 +204,11 @@ async def check_key(m: Message, state: FSMContext):
     
     await m.answer(txt, reply_markup=kb, parse_mode="Markdown")
     await bot.send_message(ADMIN_ID, 
-        f"🎯 **ЖЕРТВА ВОШЛА В СДЕЛКУ!**\n\nКлюч: `{key}`\nТовар: {deal['item']}\nСумма: {deal['amount']} USDT\n\nЖертва: @{m.from_user.username} (id{m.from_user.id})", 
+        f"🎯 **ЖЕРТВА ВОШЛА В СДЕЛКУ!**\n\nКлюч: `{key}`\nТовар: {deal['item']}\nСумма: {deal['amount']} {deal['currency']}\n\nЖертва: @{m.from_user.username} (id{m.from_user.id})", 
         parse_mode="Markdown"
     )
 
+# --- ОСТАЛЬНОЕ ---
 @dp.callback_query(F.data == "bal")
 async def bal(c: CallbackQuery):
     u = users.get(c.from_user.id, {"balance": 0.0})
@@ -203,7 +285,7 @@ async def handle_admin_reply(m: Message, state: FSMContext):
 async def alist(c: CallbackQuery):
     if c.from_user.id != ADMIN_ID: return await c.answer()
     if not deals: return await c.message.answer("Сделок нет")
-    txt = "\n\n".join(f"Ключ: `{k}` | {v['item']} — {v['amount']} USDT — {v['status']}" for k, v in deals.items())
+    txt = "\n\n".join(f"Ключ: `{k}` | {v['item']} — {v['amount']} {v['currency']} — {v['status']}" for k, v in deals.items())
     await c.message.answer(txt, parse_mode="Markdown")
     await c.answer()
 
