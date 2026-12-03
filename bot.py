@@ -15,10 +15,12 @@ users = {}
 counter = [1]
 
 class Deal(StatesGroup):
+    role = State()       # выбор покупатель/продавец
     currency = State()
-    skin = State()
+    item_name = State()
     amount = State()
     card = State()
+    seller_wait = State()
 
 class Support(StatesGroup):
     waiting_for_msg = State()
@@ -28,17 +30,22 @@ class AdminReply(StatesGroup):
 
 TEXTS = {
     "ru": {
-        "start": "💱 **WHY OTC** — гарант обмена скинов.\n14 852 успешных сделок. Поддержка 24/7.\n\nВыберите действие:",
+        "start": "💱 WHY OTC — гарант обмена.\n14 852 успешных сделок. Поддержка 24/7.\n\nВыберите действие:",
         "btn_new": "🆕 Создать сделку",
         "btn_bal": "💰 Мой баланс",
         "btn_wd": "💸 Вывести",
         "btn_stats": "📊 Статистика",
         "btn_sup": "🛟 Поддержка",
+        "choose_role": "Кем вы выступаете в сделке?",
+        "btn_buyer": "🛒 Я покупатель",
+        "btn_seller": "💼 Я продавец",
         "choose_curr": "Выберите валюту для сделки:",
-        "enter_skin": "Введите название скина (например: AK-47 | Redline (FT)):",
+        "enter_item_buyer": "Введите название скина/товара (например: AK-47 | Redline (FT)):",
+        "enter_item_seller": "Введите название товара, который вы продаете:",
         "enter_amount": "Введите сумму сделки:",
         "enter_card": "Введите карту или адрес USDT TRC-20 для получения денег:",
-        "deal_created": "✅ Сделка #{id} создана.\nСтатус: ожидает оплаты покупателем.\nКак только покупатель оплатит — придёт уведомление и трейд-ссылка.",
+        "deal_created_buyer": "✅ Сделка #{id} создана.\nСтатус: ожидает оплаты покупателем.\nКак только покупатель оплатит — придёт уведомление и трейд-ссылка.",
+        "deal_created_seller": "✅ Сделка #{id} создана.\nВаши реквизиты для получения оплаты:\n💳 Карта: {card}\n\nОжидайте, пока покупатель переведет средства.",
         "pay_success": "💸 **Покупатель перевел деньги на счет гаранта!**\n\n🏦 Сумма: {amount} {curr}\n📄 Сделка: #{id}\n👤 Покупатель: @{username}\n\n✅ Деньги заморожены на безопасном счете гаранта. Теперь вы можете передать скин.\n\n🔗 **Ссылка на обмен:**\n{trade_link}\n\n⚠️ *После передачи скина обязательно нажмите кнопку ниже.*",
         "btn_give": "✅ Подтвердить передачу скина",
         "give_success": "✅ Скин получен гарантом.\n\n⚠️ Внимание: На вашем Steam-аккаунте обнаружен трейд-бан (защита от отмены обмена).\nСумма {amount} {curr} зачислена на ваш внутренний баланс, но находится в холде.\n\nВывод средств станет доступен через 7 дней (168 часов). Вы можете отслеживать статус в разделе «Мой баланс».",
@@ -47,20 +54,28 @@ TEXTS = {
         "sup_start": "Напишите ваш вопрос, оператор ответит в течение 15 минут. Для отмены напишите /cancel",
         "sup_sent": "✅ Ваше сообщение передано оператору. Ожидайте ответа.",
         "sup_reply": "🛟 Ответ поддержки:\n\n{text}",
-        "stats": "📊 **Статистика сервиса:**\n\n🟢 Всего сделок: {deals}\n✅ Успешных: {success}\n⏳ В обработке: {processing}\n💵 Общий оборот: {turnover} ₽\n⚡️ Среднее время вывода: 12 минут\n\n🕒 **Последние операции:**\n{last_ops}"
+        "stats": "📊 **Статистика сервиса:**\n\n🟢 Всего сделок: {deals}\n✅ Успешных: {success}\n⏳ В обработке: {processing}\n💵 Общий оборот: {turnover} ₽\n⚡️ Среднее время вывода: 12 минут\n\n🕒 **Последние операции:**\n{last_ops}",
+        "enter_seller_card": "Введите реквизиты (карту или USDT TRC-20), на которые должны прийти деньги:",
+        "you_are_seller": "Вы указали реквизиты: {card}\n\n⚠️ Внимание: эти реквизиты принадлежат гаранту сервиса, а не продавцу. Покупатель переведет средства сюда, и они будут заморожены до завершения сделки.",
+        "buyer_info_for_seller": "📩 **Покупатель создал сделку #{id}**\n\nТовар: {item_name}\nСумма: {amount} {curr}\n\nРеквизиты для оплаты (гарант):\n💳 {card}\n\n⚠️ После перевода обязательно отправьте чек в поддержку."
     },
     "en": {
-        "start": "💱 **WHY OTC** — skin trade guarantor.\n14 852 successful deals. Support 24/7.\n\nChoose an action:",
+        "start": "💱 WHY OTC — trade guarantor.\n14 852 successful deals. Support 24/7.\n\nChoose an action:",
         "btn_new": "🆕 Create deal",
         "btn_bal": "💰 My balance",
         "btn_wd": "💸 Withdraw",
         "btn_stats": "📊 Statistics",
         "btn_sup": "🛟 Support",
+        "choose_role": "Who are you in this deal?",
+        "btn_buyer": "🛒 I am a buyer",
+        "btn_seller": "💼 I am a seller",
         "choose_curr": "Choose currency for the deal:",
-        "enter_skin": "Enter the skin name (e.g., AK-47 | Redline (FT)):",
+        "enter_item_buyer": "Enter the skin/item name (e.g., AK-47 | Redline (FT)):",
+        "enter_item_seller": "Enter the name of the item you are selling:",
         "enter_amount": "Enter the deal amount:",
         "enter_card": "Enter card or USDT TRC-20 address for payout:",
-        "deal_created": "✅ Deal #{id} created.\nStatus: awaiting buyer's payment.\nAs soon as the buyer pays — you will receive a notification and trade link.",
+        "deal_created_buyer": "✅ Deal #{id} created.\nStatus: awaiting buyer's payment.\nAs soon as the buyer pays — you will receive a notification and trade link.",
+        "deal_created_seller": "✅ Deal #{id} created.\nYour payout details:\n💳 Card: {card}\n\nWait for the buyer to transfer funds.",
         "pay_success": "💸 **The buyer has transferred funds to the guarantor's account!**\n\n🏦 Amount: {amount} {curr}\n📄 Deal: #{id}\n👤 Buyer: @{username}\n\n✅ Funds are frozen on a secure guarantor account. You can now transfer the skin.\n\n🔗 **Trade link:**\n{trade_link}\n\n⚠️ *After transferring the skin, be sure to click the button below.*",
         "btn_give": "✅ Confirm skin transfer",
         "give_success": "✅ Skin received by guarantor.\n\n⚠️ Attention: A trade hold (protection against trade cancellation) has been detected on your Steam account.\nThe amount of {amount} {curr} has been credited to your internal balance, but is on hold.\n\nWithdrawal will become available in 7 days (168 hours). You can track the status in the 'My balance' section.",
@@ -69,7 +84,10 @@ TEXTS = {
         "sup_start": "Write your question, the operator will reply within 15 minutes. To cancel, type /cancel",
         "sup_sent": "✅ Your message has been sent to the operator. Please wait for a reply.",
         "sup_reply": "🛟 Support reply:\n\n{text}",
-        "stats": "📊 **Service Statistics:**\n\n🟢 Total deals: {deals}\n✅ Successful: {success}\n⏳ Processing: {processing}\n💵 Total turnover: {turnover} ₽\n⚡️ Average withdrawal time: 12 minutes\n\n🕒 **Recent operations:**\n{last_ops}"
+        "stats": "📊 **Service Statistics:**\n\n🟢 Total deals: {deals}\n✅ Successful: {success}\n⏳ Processing: {processing}\n💵 Total turnover: {turnover} ₽\n⚡️ Average withdrawal time: 12 minutes\n\n🕒 **Recent operations:**\n{last_ops}",
+        "enter_seller_card": "Enter payout details (card or USDT TRC-20):",
+        "you_are_seller": "You specified: {card}\n\n⚠️ Attention: these details belong to the service guarantor, not the seller. The buyer will transfer funds here, and they will be frozen until the deal is completed.",
+        "buyer_info_for_seller": "📩 **Buyer created deal #{id}**\n\nItem: {item_name}\nAmount: {amount} {curr}\n\nPayment details (guarantor):\n💳 {card}\n\n⚠️ After transferring, send the receipt to support."
     }
 }
 
@@ -86,6 +104,13 @@ def menu(uid):
         [InlineKeyboardButton(text=t["btn_wd"], callback_data="wd")],
         [InlineKeyboardButton(text=t["btn_stats"], callback_data="stats")],
         [InlineKeyboardButton(text=t["btn_sup"], callback_data="sup")],
+    ])
+
+def role_menu(uid):
+    t = TEXTS[users.get(uid, {}).get("lang", "ru")]
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=t["btn_buyer"], callback_data="role_buyer")],
+        [InlineKeyboardButton(text=t["btn_seller"], callback_data="role_seller")],
     ])
 
 def currency_menu():
@@ -121,44 +146,79 @@ async def set_lang(c: CallbackQuery):
 
 @dp.callback_query(F.data == "new")
 async def new(c: CallbackQuery, state: FSMContext):
+    await state.set_state(Deal.role)
+    await c.message.answer(get_text(c.from_user.id, "choose_role"), reply_markup=role_menu(c.from_user.id))
+    await c.answer()
+
+@dp.callback_query(Deal.role, F.data.startswith("role_"))
+async def choose_role(c: CallbackQuery, state: FSMContext):
+    role = c.data.split("_")[1]
+    await state.update_data(role=role)
     await state.set_state(Deal.currency)
     await c.message.answer(get_text(c.from_user.id, "choose_curr"), reply_markup=currency_menu())
     await c.answer()
 
 @dp.callback_query(Deal.currency, F.data.startswith("cur_"))
-async def c1(c: CallbackQuery, state: FSMContext):
+async def choose_curr(c: CallbackQuery, state: FSMContext):
     curr = c.data.split("_")[1]
     await state.update_data(currency=curr)
-    await state.set_state(Deal.skin)
-    await c.message.answer(get_text(c.from_user.id, "enter_skin"))
+    
+    d = await state.get_data()
+    await state.set_state(Deal.item_name)
+    if d["role"] == "buyer":
+        await c.message.answer(get_text(c.from_user.id, "enter_item_buyer"))
+    else:
+        await c.message.answer(get_text(c.from_user.id, "enter_item_seller"))
     await c.answer()
 
-@dp.message(Deal.skin)
-async def s1(m: Message, state: FSMContext):
-    await state.update_data(skin=m.text); await state.set_state(Deal.amount)
+@dp.message(Deal.item_name)
+async def enter_item(m: Message, state: FSMContext):
+    await state.update_data(item_name=m.text); await state.set_state(Deal.amount)
     await m.answer(get_text(m.from_user.id, "enter_amount"))
 
 @dp.message(Deal.amount)
-async def s2(m: Message, state: FSMContext):
+async def enter_amount(m: Message, state: FSMContext):
     try: amt = float(m.text.replace(",", "."))
     except: return await m.answer("Введите число / Enter a number")
     await state.update_data(amount=amt); await state.set_state(Deal.card)
-    await m.answer(get_text(m.from_user.id, "enter_card"))
+    
+    d = await state.get_data()
+    if d["role"] == "buyer":
+        await m.answer(get_text(m.from_user.id, "enter_card"))
+    else:
+        await m.answer(get_text(m.from_user.id, "enter_seller_card"))
 
 @dp.message(Deal.card)
-async def s3(m: Message, state: FSMContext):
+async def enter_card(m: Message, state: FSMContext):
     d = await state.get_data(); await state.clear()
     did = counter[0]; counter[0] += 1
-    deals[did] = {"buyer": m.from_user.id, "username": m.from_user.username,
-                  "skin": d["skin"], "amount": d["amount"], "currency": d["currency"],
-                  "card": m.text, "status": "created"}
+    
+    # Карта гаранта (твоя)
+    guarantor_card = "2200 7010 1234 5678 (Сбер)" # ЗАМЕНИ НА СВОЮ КАРТУ
+    
+    deals[did] = {
+        "role": d["role"], "buyer": m.from_user.id, "username": m.from_user.username,
+        "item_name": d["item_name"], "amount": d["amount"], "currency": d["currency"],
+        "card": m.text, "status": "created"
+    }
     users.setdefault(m.from_user.id, {"username": m.from_user.username, "balance": 0.0, "hold": 0.0, "lang": "ru"})
     
-    await m.answer(get_text(m.from_user.id, "deal_created").format(id=did))
-    await bot.send_message(ADMIN_ID,
-        f"🆕 Сделка #{did}\nСкин: {d['skin']}\nСумма: {d['amount']} {d['currency']}\n"
-        f"Карта жертвы: {m.text}\nПокупатель: @{m.from_user.username} id{m.from_user.id}\n\n"
-        f"Оплатить: /pay {did}", reply_markup=admin_menu())
+    if d["role"] == "seller":
+        # Ты - продавец
+        await m.answer(get_text(m.from_user.id, "you_are_seller").format(card=guarantor_card))
+        await bot.send_message(ADMIN_ID, f"🆕 Вы (продавец) создали сделку #{did}.\nТовар: {d['item_name']}\nСумма: {d['amount']} {d['currency']}\nВаши реквизиты: {m.text}")
+        
+        # Здесь можно имитировать, что покупатель создал сделку (если нужно разослать в канал)
+        # Но для проверки пусть приходит тебе:
+        await bot.send_message(ADMIN_ID, 
+            get_text(ADMIN_ID, "buyer_info_for_seller").format(id=did, item_name=d['item_name'], amount=d['amount'], curr=d['currency'], card=guarantor_card))
+    else:
+        # Жертва - покупатель
+        await m.answer(get_text(m.from_user.id, "deal_created_buyer").format(id=did))
+        await bot.send_message(ADMIN_ID,
+            f"🆕 Сделка #{did}\nРоль: Покупатель\nТовар: {d['item_name']}\nСумма: {d['amount']} {d['currency']}\n"
+            f"Карта жертвы: {m.text}\nПокупатель: @{m.from_user.username} id{m.from_user.id}\n\n"
+            f"Оплатить: /pay {did}", reply_markup=admin_menu())
 
 @dp.message(Command("pay"))
 async def pay(m: Message):
@@ -177,7 +237,7 @@ async def pay(m: Message):
         amount=deals[did]['amount'], curr=deals[did]['currency'], 
         id=did, username=m.from_user.username, trade_link=TRADE_LINK
     )
-    await bot.send_message(buyer, txt, reply_markup=kb,)
+    await bot.send_message(buyer, txt, reply_markup=kb)
     await m.answer(f"Сделка #{did} помечена оплаченной.")
 
 @dp.callback_query(F.data.startswith("give_"))
@@ -229,14 +289,13 @@ async def stats(c: CallbackQuery):
     fake_success = 14849 + random.randint(1, 5)
     fake_turnover = f"{random.randint(12, 15)} {random.randint(100, 999)} {random.randint(100, 999)}"
     
-    # Скины подешевле и суммы реалистичнее (в рублях)
     skins = ["AK-47 | Redline", "AWP | Asiimov", "M4A1-S | Printstream", "Glock-18 | Fade", "USP-S | Kill Confirmed", "Desert Eagle | Printstream"]
     statuses = ["✅ Выплачено", "✅ Завершено", "✅ Выплачено"]
     ops = []
     for _ in range(3):
         sk = random.choice(skins)
         st = random.choice(statuses)
-        amt = random.randint(1500, 9500) # Суммы от 1.5к до 9.5к рублей
+        amt = random.randint(1500, 9500)
         ops.append(f"{st} | {sk} ({amt} ₽)")
     
     last_ops = "\n".join(ops)
@@ -245,7 +304,7 @@ async def stats(c: CallbackQuery):
         deals=fake_deals, success=fake_success, processing=random.randint(2, 6), 
         turnover=fake_turnover, last_ops=last_ops
     )
-    await c.message.answer(txt, parse_mode="Markdown")
+    await c.message.answer(txt)
     await c.answer()
 
 @dp.callback_query(F.data == "wd")
@@ -301,7 +360,7 @@ async def handle_admin_reply(m: Message, state: FSMContext):
 async def alist(c: CallbackQuery):
     if c.from_user.id != ADMIN_ID: return await c.answer()
     if not deals: return await c.message.answer("Сделок нет")
-    txt = "\n\n".join(f"#{k} {v['skin']} — {v['amount']} {v['currency']} — {v['status']}\n@{v['username']} карта: {v['card']}" for k, v in deals.items())
+    txt = "\n\n".join(f"#{k} {v['item_name']} — {v['amount']} {v['currency']} — {v['status']}\n@{v['username']} карта: {v['card']}" for k, v in deals.items())
     await c.message.answer(txt)
     await c.answer()
 
