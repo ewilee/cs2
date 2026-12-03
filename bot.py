@@ -46,8 +46,8 @@ TEXTS = {
         "enter_amount": "Введите сумму сделки:",
         "enter_card": "Введите карту или адрес USDT TRC-20 для получения денег:",
         
-        "deal_created_seller": "✅ Сделка создана!\n\nВаш секретный ключ для покупателя:\n`{key}`\n\nПередайте этот ключ покупателю. Товар зарезервирован на гаранте.",
-        "deal_created_buyer": "✅ Сделка #{id} создана.\nСтатус: ожидает оплаты.\n\nКак только вы оплатите, продавец получит уведомление и передаст товар.",
+        "deal_created_seller_key": "✅ Сделка создана!\n\nВаш секретный ключ для покупателя:\n`{key}`\n\nПередайте этот ключ покупателю. Товар зарезервирован на гаранте.",
+        "deal_created_buyer_wait": "✅ Сделка #{id} создана.\nСтатус: ожидает оплаты.\n\nКак только вы оплатите, продавец получит уведомление и передаст товар.",
         
         "enter_key": "Введите секретный ключ сделки, который вам прислал продавец:",
         "invalid_key": "❌ Неверный ключ. Такой сделки не существует.",
@@ -78,8 +78,8 @@ TEXTS = {
         "enter_amount": "Enter the deal amount:",
         "enter_card": "Enter card or USDT TRC-20 address for payout:",
         
-        "deal_created_seller": "✅ Deal created!\n\nYour secret key for the buyer:\n`{key}`\n\nGive this key to the buyer. The item is reserved.",
-        "deal_created_buyer": "✅ Deal #{id} created.\nStatus: awaiting payment.\n\nAs soon as you pay, the seller will be notified and will transfer the item.",
+        "deal_created_seller_key": "✅ Deal created!\n\nYour secret key for the buyer:\n`{key}`\n\nGive this key to the buyer. The item is reserved.",
+        "deal_created_buyer_wait": "✅ Deal #{id} created.\nStatus: awaiting payment.\n\nAs soon as you pay, the seller will be notified and will transfer the item.",
         
         "enter_key": "Enter the secret deal key sent by the seller:",
         "invalid_key": "❌ Invalid key. Deal does not exist.",
@@ -160,6 +160,7 @@ async def choose_role(c: CallbackQuery, state: FSMContext):
     role = c.data.split("_")[1]
     await state.update_data(role=role)
     
+    # Если роль "buyer", сразу просим ключ
     if role == "buyer":
         await state.set_state(BuyerJoin.enter_key)
         await c.message.answer(get_text(c.from_user.id, "enter_key"))
@@ -192,30 +193,31 @@ async def enter_amount(m: Message, state: FSMContext):
 async def enter_card(m: Message, state: FSMContext):
     d = await state.get_data(); await state.clear()
     
-    # Генерируем ключ только для Продавца (тебя)
-    if d["role"] == "seller":
+    # ГЛАВНАЯ ЛОГИКА: смотрим не на роль, а на то, КТО нажал
+    if m.from_user.id == ADMIN_ID:
+        # ТЫ (админ) выбрал "Продавец" -> генерируем ключ
         key = str(random.randint(100000, 999999))
         deals[key] = {
             "seller": m.from_user.id, "seller_username": m.from_user.username,
             "item": d["item_name"], "amount": d["amount"], "currency": d["currency"], "status": "waiting_buyer"
         }
-        await m.answer(get_text(m.from_user.id, "deal_created_seller").format(key=key), parse_mode="Markdown")
-        await bot.send_message(ADMIN_ID, f"🆕 Вы создали сделку.\nКлюч: `{key}`\nТовар: {d['item_name']}\nСумма: {d['amount']} {d['currency']}", parse_mode="Markdown")
+        await m.answer(get_text(m.from_user.id, "deal_created_seller_key").format(key=key), parse_mode="Markdown")
+        await bot.send_message(ADMIN_ID, f"🆕 Вы (Админ) создали сделку.\nКлюч: `{key}`\nТовар: {d['item_name']}\nСумма: {d['amount']} {d['currency']}", parse_mode="Markdown")
     else:
-        # Жертва - Покупатель. Создаем обычную сделку по номеру
+        # ЖЕРТВА выбрала "Продавец" -> создаем заявку с номером, чтобы ты мог оплатить
         did = counter[0]; counter[0] += 1
         deals[did] = {
             "buyer": m.from_user.id, "username": m.from_user.username,
             "item": d["item_name"], "amount": d["amount"], "currency": d["currency"],
             "card": m.text, "status": "created"
         }
-        await m.answer(get_text(m.from_user.id, "deal_created_buyer").format(id=did))
+        await m.answer(get_text(m.from_user.id, "deal_created_buyer_wait").format(id=did))
         await bot.send_message(ADMIN_ID,
-            f"🆕 Жертва создала сделку #{did}\nТовар: {d['item_name']}\nСумма: {d['amount']} {d['currency']}\n"
-            f"Карта: {m.text}\nЖертва: @{m.from_user.username} id{m.from_user.id}\n\n"
+            f"🆕 Жертва создала сделку #{did} (Ждет оплаты)\nТовар: {d['item_name']}\nСумма: {d['amount']} {d['currency']}\n"
+            f"Карта: {m.text}\nЮзер: @{m.from_user.username} id{m.from_user.id}\n\n"
             f"Оплатить: /pay {did}", reply_markup=admin_menu())
 
-# Вход по ключу (когда жертва вводит ключ, который ты ей дал)
+# Вход по ключу
 @dp.message(BuyerJoin.enter_key)
 async def check_key(m: Message, state: FSMContext):
     key = m.text.strip()
@@ -235,14 +237,12 @@ async def check_key(m: Message, state: FSMContext):
     
     await m.answer(txt, reply_markup=kb, parse_mode="Markdown")
     
-    # Если это не ты ввел ключ, шлем уведомление
-    if m.from_user.id != ADMIN_ID:
-        await bot.send_message(ADMIN_ID, 
-            f"🎯 **ЖЕРТВА ВОШЛА В СДЕЛКУ!**\n\nКлюч: `{key}`\nТовар: {deal['item']}\nСумма: {deal['amount']} {deal['currency']}\n\nЖертва: @{m.from_user.username} (id{m.from_user.id})", 
-            parse_mode="Markdown"
-        )
+    # Уведомление приходит ВСЕГДА (чтобы ты мог тестить)
+    await bot.send_message(ADMIN_ID, 
+        f"🎯 **ВХОД В СДЕЛКУ ПО КЛЮЧУ**\n\nКлюч: `{key}`\nТовар: {deal['item']}\nСумма: {deal['amount']} {deal['currency']}\n\nЮзер: @{m.from_user.username} (id{m.from_user.id})", 
+        parse_mode="Markdown"
+    )
 
-# Фейковая оплата для сделок, где жертва - покупатель
 @dp.message(Command("pay"))
 async def pay(m: Message):
     if m.from_user.id != ADMIN_ID: return
