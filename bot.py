@@ -16,9 +16,11 @@ users = {}
 counter = [1]
 
 class Deal(StatesGroup):
+    item_type = State()
     role = State()
     currency = State()
     item_name = State()
+    nft_link = State()
     amount = State()
     card = State()
 
@@ -33,29 +35,40 @@ class AdminReply(StatesGroup):
 
 TEXTS = {
     "ru": {
-        "start": "💱 WHY OTC — гарант обмена.\n14 852 успешных сделок. Поддержка 24/7.\n\nВыберите действие:",
+        "start": "⚡ WHY OTC — сделки без риска.\n\n🟢 Сервис работает в штатном режиме\n📈 Оборот за месяц: 12 450 000 ₽\n🛡 Гарант замораживает средства до подтверждения\n\nВыберите раздел:",
         "btn_new": "🆕 Создать сделку",
         "btn_bal": "💰 Мой баланс",
         "btn_stats": "📊 Статистика",
         "btn_sup": "🛟 Поддержка",
+        
+        "choose_item_type": "Что вы хотите обменять?",
+        "btn_item_skin": "🔫 Скин CS2",
+        "btn_item_nft": "🎁 NFT-подарок",
+        
         "choose_role": "Кем вы выступаете?",
         "btn_role_seller": "💼 Продавец",
         "btn_role_buyer": "🛒 Покупатель",
         "choose_curr": "Выберите валюту для сделки:",
-        "enter_item": "Введите название товара/аккаунта/скина:",
+        
+        "enter_item_skin": "Введите название скина (например: AK-47 | Redline):",
+        "enter_item_nft": "Введите название NFT-подарка (например: Mad Pumpkin):",
+        "enter_nft_link": "Отправьте ссылку на ваш NFT-подарок из Telegram (например: https://t.me/nft/MadPumpkin-2148):",
+        
         "enter_amount": "Введите сумму сделки:",
         "enter_card": "Введите карту или адрес USDT TRC-20 для получения денег:",
         
         "deal_created_seller_key": "✅ Сделка создана!\n\nВаш секретный ключ для покупателя:\n{key}\n\nПередайте этот ключ покупателю. Товар зарезервирован на гаранте.",
-        "deal_created_buyer_wait": "✅ Сделка #{id} создана.\nСтатус: ожидает оплаты.\n\nКак только вы оплатите, продавец получит уведомление и передаст товар.",
+        "deal_created_buyer_wait": "✅ Сделка #{id} создана.\nСтатус: ожидает оплаты.\n\nОжидайте, покупатель переведет средства.",
         
         "enter_key": "Введите секретный ключ сделки, который вам прислал продавец:",
         "invalid_key": "❌ Неверный ключ. Такой сделки не существует.",
-        "deal_info": "🤝 Сделка найдена!\n\n📦 Товар: {item}\n💰 Сумма: {amount} {curr}\n\n✅ Продавец подтвердил передачу товара гаранту. Товар заморожен на безопасном счете.\n\nДля получения товара переведите {amount} {curr} на кошелек гаранта:\n\n{wallet}\n\n⚠️ Внимание: после перевода обязательно отправьте чек в поддержку, чтобы мы подтвердили оплату и выдали вам товар.",
         
-        "pay_success": "💸 Покупатель перевел деньги на счет гаранта!\n\n🏦 Сумма: {amount} {curr}\n📄 Сделка: #{id}\n👤 Покупатель: @{username}\n\n✅ Деньги заморожены на безопасном счете гаранта. Теперь вы можете передать скин.\n\n🔗 Ссылка на обмен:\n{trade_link}\n\n⚠️ После передачи скина обязательно нажмите кнопку ниже.",
-        "btn_give": "✅ Подтвердить передачу скина",
-        "give_success": "✅ Скин получен гарантом.\n\n⚠️ Внимание: На вашем Steam-аккаунте обнаружен трейд-бан.\nСумма {amount} {curr} зачислена на ваш внутренний баланс, но находится в холде.\n\nВывод станет доступен через 7 дней. Отслеживайте в разделе «Мой баланс».",
+        "deal_info": "🤝 Сделка найдена!\n\n📦 Товар: {item}\n{link_block}\n💰 Сумма: {amount} {curr}\n\n✅ Продавец подтвердил передачу товара гаранту. Товар заморожен на безопасном счете.\n\nДля получения товара переведите {amount} {curr} на кошелек гаранта:\n\n{wallet}\n\n⚠️ Внимание: после перевода обязательно отправьте чек в поддержку, чтобы мы подтвердили оплату и выдали вам товар.",
+        
+        "pay_success": "💸 Покупатель перевел деньги на счет гаранта!\n\n🏦 Сумма: {amount} {curr}\n📄 Сделка: #{id}\n👤 Покупатель: @{username}\n\n✅ Деньги заморожены на безопасном счете гаранта. Теперь вы можете передать товар.\n\n{link_block}\n\n⚠️ После передачи товара обязательно нажмите кнопку ниже.",
+        "btn_give_skin": "✅ Подтвердить передачу скина",
+        "btn_give_nft": "✅ Подтвердить передачу NFT",
+        "give_success": "✅ Товар получен гарантом.\n\n⚠️ Внимание: На вашем аккаунте обнаружен трейд-бан.\nСумма {amount} {curr} зачислена на ваш внутренний баланс, но находится в холде.\n\nВывод станет доступен через 7 дней. Отслеживайте в разделе «Мой баланс».",
         
         "sup_start": "Напишите ваш вопрос, оператор ответит в течение 15 минут. Для отмены напишите /cancel",
         "sup_sent": "✅ Ваше сообщение передано оператору. Ожидайте ответа.",
@@ -65,29 +78,40 @@ TEXTS = {
         "bal_hold": "⏳ В холде: {hold}\n"
     },
     "en": {
-        "start": "💱 WHY OTC — trade guarantor.\n14 852 successful deals. Support 24/7.\n\nChoose an action:",
+        "start": "⚡ WHY OTC — risk-free trades.\n\n🟢 Service is running normally\n📈 Monthly turnover: 12 450 000 ₽\n🛡 Guarantor freezes funds until confirmation\n\nChoose a section:",
         "btn_new": "🆕 Create deal",
         "btn_bal": "💰 My balance",
         "btn_stats": "📊 Statistics",
         "btn_sup": "🛟 Support",
+        
+        "choose_item_type": "What do you want to trade?",
+        "btn_item_skin": "🔫 CS2 Skin",
+        "btn_item_nft": "🎁 NFT Gift",
+        
         "choose_role": "Who are you?",
         "btn_role_seller": "💼 Seller",
         "btn_role_buyer": "🛒 Buyer",
         "choose_curr": "Choose currency for the deal:",
-        "enter_item": "Enter the name of the item/account/skin:",
+        
+        "enter_item_skin": "Enter the skin name (e.g., AK-47 | Redline):",
+        "enter_item_nft": "Enter the NFT gift name (e.g., Mad Pumpkin):",
+        "enter_nft_link": "Send the link to your Telegram NFT gift (e.g., https://t.me/nft/MadPumpkin-2148):",
+        
         "enter_amount": "Enter the deal amount:",
         "enter_card": "Enter card or USDT TRC-20 address for payout:",
         
         "deal_created_seller_key": "✅ Deal created!\n\nYour secret key for the buyer:\n{key}\n\nGive this key to the buyer. The item is reserved.",
-        "deal_created_buyer_wait": "✅ Deal #{id} created.\nStatus: awaiting payment.\n\nAs soon as you pay, the seller will be notified and will transfer the item.",
+        "deal_created_buyer_wait": "✅ Deal #{id} created.\nStatus: awaiting payment.\n\nWait for the buyer to transfer funds.",
         
         "enter_key": "Enter the secret deal key sent by the seller:",
         "invalid_key": "❌ Invalid key. Deal does not exist.",
-        "deal_info": "🤝 Deal found!\n\n📦 Item: {item}\n💰 Amount: {amount} {curr}\n\n✅ Seller confirmed the transfer of the item to the guarantor. The item is frozen on a secure account.\n\nTo receive the item, transfer {amount} {curr} to the guarantor's wallet:\n\n{wallet}\n\n⚠️ Attention: after transferring, be sure to send a receipt to support.",
         
-        "pay_success": "💸 The buyer has transferred funds to the guarantor's account!\n\n🏦 Amount: {amount} {curr}\n📄 Deal: #{id}\n👤 Buyer: @{username}\n\n✅ Funds are frozen on a secure guarantor account. You can now transfer the skin.\n\n🔗 Trade link:\n{trade_link}\n\n⚠️ After transferring the skin, be sure to click the button below.",
-        "btn_give": "✅ Confirm skin transfer",
-        "give_success": "✅ Skin received by guarantor.\n\n⚠️ Attention: A trade hold has been detected on your Steam account.\nThe amount of {amount} {curr} has been credited to your internal balance, but is on hold.\n\nWithdrawal will become available in 7 days. Track it in 'My balance'.",
+        "deal_info": "🤝 Deal found!\n\n📦 Item: {item}\n{link_block}\n💰 Amount: {amount} {curr}\n\n✅ Seller confirmed the transfer of the item to the guarantor. The item is frozen on a secure account.\n\nTo receive the item, transfer {amount} {curr} to the guarantor's wallet:\n\n{wallet}\n\n⚠️ Attention: after transferring, be sure to send a receipt to support.",
+        
+        "pay_success": "💸 The buyer has transferred funds to the guarantor's account!\n\n🏦 Amount: {amount} {curr}\n📄 Deal: #{id}\n👤 Buyer: @{username}\n\n✅ Funds are frozen on a secure guarantor account. You can now transfer the item.\n\n{link_block}\n\n⚠️ After transferring the item, be sure to click the button below.",
+        "btn_give_skin": "✅ Confirm skin transfer",
+        "btn_give_nft": "✅ Confirm NFT transfer",
+        "give_success": "✅ Item received by guarantor.\n\n⚠️ Attention: A trade hold has been detected on your account.\nThe amount of {amount} {curr} has been credited to your internal balance, but is on hold.\n\nWithdrawal will become available in 7 days. Track it in 'My balance'.",
         
         "sup_start": "Write your question, the operator will reply within 15 minutes. To cancel, type /cancel",
         "sup_sent": "✅ Your message has been sent to the operator. Please wait for a reply.",
@@ -109,6 +133,13 @@ def menu(uid):
         [InlineKeyboardButton(text=t["btn_new"], callback_data="new")],
         [InlineKeyboardButton(text=t["btn_bal"], callback_data="bal"), InlineKeyboardButton(text=t["btn_stats"], callback_data="stats")],
         [InlineKeyboardButton(text=t["btn_sup"], callback_data="sup")],
+    ])
+
+def item_type_menu(uid):
+    t = TEXTS[users.get(uid, {}).get("lang", "ru")]
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=t["btn_item_skin"], callback_data="type_skin")],
+        [InlineKeyboardButton(text=t["btn_item_nft"], callback_data="type_nft")],
     ])
 
 def role_menu(uid):
@@ -151,6 +182,14 @@ async def set_lang(c: CallbackQuery):
 
 @dp.callback_query(F.data == "new")
 async def new_deal(c: CallbackQuery, state: FSMContext):
+    await state.set_state(Deal.item_type)
+    await c.message.answer(get_text(c.from_user.id, "choose_item_type"), reply_markup=item_type_menu(c.from_user.id))
+    await c.answer()
+
+@dp.callback_query(Deal.item_type, F.data.startswith("type_"))
+async def choose_type(c: CallbackQuery, state: FSMContext):
+    itype = c.data.split("_")[1]
+    await state.update_data(item_type=itype)
     await state.set_state(Deal.role)
     await c.message.answer(get_text(c.from_user.id, "choose_role"), reply_markup=role_menu(c.from_user.id))
     await c.answer()
@@ -172,13 +211,31 @@ async def choose_role(c: CallbackQuery, state: FSMContext):
 async def choose_curr(c: CallbackQuery, state: FSMContext):
     curr = c.data.split("_")[1]
     await state.update_data(currency=curr)
+    
+    d = await state.get_data()
     await state.set_state(Deal.item_name)
-    await c.message.answer(get_text(c.from_user.id, "enter_item"))
+    if d["item_type"] == "skin":
+        await c.message.answer(get_text(c.from_user.id, "enter_item_skin"))
+    else:
+        await c.message.answer(get_text(c.from_user.id, "enter_item_nft"))
     await c.answer()
 
 @dp.message(Deal.item_name)
 async def enter_item(m: Message, state: FSMContext):
-    await state.update_data(item_name=m.text); await state.set_state(Deal.amount)
+    await state.update_data(item_name=m.text)
+    d = await state.get_data()
+    
+    if d["item_type"] == "nft":
+        await state.set_state(Deal.nft_link)
+        await m.answer(get_text(m.from_user.id, "enter_nft_link"))
+    else:
+        await state.set_state(Deal.amount)
+        await m.answer(get_text(m.from_user.id, "enter_amount"))
+
+@dp.message(Deal.nft_link)
+async def enter_nft_link(m: Message, state: FSMContext):
+    await state.update_data(nft_link=m.text)
+    await state.set_state(Deal.amount)
     await m.answer(get_text(m.from_user.id, "enter_amount"))
 
 @dp.message(Deal.amount)
@@ -195,21 +252,26 @@ async def enter_card(m: Message, state: FSMContext):
     if m.from_user.id == ADMIN_ID:
         key = str(random.randint(100000, 999999))
         deals[key] = {
+            "type": d.get("item_type", "skin"),
             "seller": m.from_user.id, "seller_username": m.from_user.username,
             "item": d["item_name"], "amount": d["amount"], "currency": d["currency"], "status": "waiting_buyer"
         }
+        if d.get("nft_link"):
+            deals[key]["nft_link"] = d["nft_link"]
+
         await m.answer(get_text(m.from_user.id, "deal_created_seller_key").format(key=key))
-        await bot.send_message(ADMIN_ID, f"🆕 Вы (Админ) создали сделку.\nКлюч: {key}\nТовар: {d['item_name']}\nСумма: {d['amount']} {d['currency']}")
+        await bot.send_message(ADMIN_ID, f"🆕 Вы (Админ) создали сделку.\nТип: {d.get('item_type')}\nКлюч: {key}\nТовар: {d['item_name']}\nСумма: {d['amount']} {d['currency']}")
     else:
         did = counter[0]; counter[0] += 1
         deals[did] = {
+            "type": d.get("item_type", "skin"),
             "buyer": m.from_user.id, "username": m.from_user.username,
             "item": d["item_name"], "amount": d["amount"], "currency": d["currency"],
             "card": m.text, "status": "created"
         }
         await m.answer(get_text(m.from_user.id, "deal_created_buyer_wait").format(id=did))
         await bot.send_message(ADMIN_ID,
-            f"🆕 Жертва создала сделку #{did} (Ждет оплаты)\nТовар: {d['item_name']}\nСумма: {d['amount']} {d['currency']}\n"
+            f"🆕 Жертва создала сделку #{did}\nТип: {d.get('item_type')}\nТовар: {d['item_name']}\nСумма: {d['amount']} {d['currency']}\n"
             f"Карта: {m.text}\nЮзер: @{m.from_user.username} id{m.from_user.id}\n\n"
             f"Оплатить: /pay {did}", reply_markup=admin_menu())
 
@@ -222,8 +284,12 @@ async def check_key(m: Message, state: FSMContext):
     await state.clear()
     deal = deals[key]
     
+    link_block = ""
+    if deal.get("type") == "nft" and deal.get("nft_link"):
+        link_block = f"🔗 Ссылка на подарок:\n{deal['nft_link']}\n"
+    
     txt = get_text(m.from_user.id, "deal_info").format(
-        item=deal["item"], amount=deal["amount"], curr=deal["currency"], wallet=USDT_WALLET
+        item=deal["item"], amount=deal["amount"], curr=deal["currency"], wallet=USDT_WALLET, link_block=link_block
     )
     
     kb = InlineKeyboardMarkup(inline_keyboard=[
@@ -232,7 +298,7 @@ async def check_key(m: Message, state: FSMContext):
     
     await m.answer(txt, reply_markup=kb)
     await bot.send_message(ADMIN_ID, 
-        f"🎯 ВХОД В СДЕЛКУ ПО КЛЮЧУ\n\nКлюч: {key}\nТовар: {deal['item']}\nСумма: {deal['amount']} {deal['currency']}\n\nЮзер: @{m.from_user.username} (id{m.from_user.id})"
+        f"🎯 ВХОД В СДЕЛКУ ПО КЛЮЧУ\n\nКлюч: {key}\nТип: {deal['type']}\nТовар: {deal['item']}\nСумма: {deal['amount']} {deal['currency']}\n\nЮзер: @{m.from_user.username} (id{m.from_user.id})"
     )
 
 @dp.message(Command("pay"))
@@ -252,17 +318,21 @@ async def pay(m: Message):
     buyer = deals[did]["buyer"]
     amount = deals[did]["amount"]
     curr = deals[did]["currency"]
+    itype = deals[did].get("type", "skin")
     
+    btn_text = get_text(buyer, "btn_give_skin") if itype == "skin" else get_text(buyer, "btn_give_nft")
     kb = InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text=get_text(buyer, "btn_give"), callback_data=f"give_{did}")
+        InlineKeyboardButton(text=btn_text, callback_data=f"give_{did}")
     ]])
+    
+    link_block = f"🔗 Ссылка на обмен:\n{TRADE_LINK}" if itype == "skin" else "🔗 Ожидайте подтверждения от гаранта."
     
     try:
         txt = get_text(buyer, "pay_success").format(
-            amount=amount, curr=curr, id=did, username=m.from_user.username, trade_link=TRADE_LINK
+            amount=amount, curr=curr, id=did, username=m.from_user.username, link_block=link_block
         )
-        await bot.send_message(buyer, txt, reply_markup=kb) # Убрали parse_mode
-        await m.answer(f"✅ Сделка #{did} оплачена. Жертве отправлена ссылка на трейд.")
+        await bot.send_message(buyer, txt, reply_markup=kb)
+        await m.answer(f"✅ Сделка #{did} оплачена. Жертве отправлено уведомление.")
     except Exception as e:
         await m.answer(f"❌ Ошибка при отправке жертве: {e}")
 
@@ -278,7 +348,7 @@ async def give(c: CallbackQuery):
         
         txt = get_text(buyer, "give_success").format(amount=amount, curr=curr)
         await c.message.answer(txt)
-        await bot.send_message(ADMIN_ID, f"🎁 Сделка #{did}: жертва передала скин.\nКарта: {deals.get(did,{}).get('card')}\n\nРазблокировать: /release {did}")
+        await bot.send_message(ADMIN_ID, f"🎁 Сделка #{did}: жертва передала товар.\nКарта: {deals.get(did,{}).get('card')}\n\nРазблокировать: /release {did}")
     await c.answer()
 
 @dp.message(Command("release"))
@@ -316,11 +386,11 @@ async def stats(c: CallbackQuery):
     fake_success = 14849 + random.randint(1, 5)
     fake_turnover = f"{random.randint(12, 15)} {random.randint(100, 999)} {random.randint(100, 999)}"
     
-    skins = ["Аккаунт Steam (Prime)", "Аккаунт Faceit Lvl 10", "AK-47 | Redline", "AWP | Asiimov", "Инвентарь Dota 2"]
+    items = ["Аккаунт Steam (Prime)", "Mad Pumpkin #2148", "AK-47 | Redline", "AWP | Asiimov", "Инвентарь Dota 2"]
     statuses = ["✅ Выплачено", "✅ Завершено", "✅ Выплачено"]
     ops = []
     for _ in range(3):
-        sk = random.choice(skins)
+        sk = random.choice(items)
         st = random.choice(statuses)
         amt = random.randint(1500, 9500)
         ops.append(f"{st} | {sk} ({amt} ₽)")
@@ -383,9 +453,9 @@ async def alist(c: CallbackQuery):
     lines = []
     for k, v in deals.items():
         if "seller" in v:
-            lines.append(f"Ключ: {k} | {v['item']} — {v['amount']} {v['currency']} — {v['status']}")
+            lines.append(f"Ключ: {k} | {v.get('type')} | {v['item']} — {v['amount']} {v['currency']} — {v['status']}")
         else:
-            lines.append(f"ID: {k} | {v['item']} — {v['amount']} {v['currency']} — {v['status']}")
+            lines.append(f"ID: {k} | {v.get('type')} | {v['item']} — {v['amount']} {v['currency']} — {v['status']}")
     txt = "\n\n".join(lines)
     await c.message.answer(txt)
     await c.answer()
