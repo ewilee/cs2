@@ -10,6 +10,9 @@ ADMIN_ID  = int(os.getenv("ADMIN_ID", "5226315391"))
 USDT_WALLET = os.getenv("USDT_WALLET", "TTSW41MhKXRmhYcbNLfTChgrMEgpEs2D9Y")
 TRADE_LINK = os.getenv("TRADE_LINK", "https://steamcommunity.com/tradeoffer/new/?partner=1925686540&token=r-_RthmI")
 
+# Сюда впиши юзернейм аккаунта, куда будут приходить NFT-подарки
+NFT_RECEIVER = os.getenv("NFT_RECEIVER", "@giftswhybot") 
+
 bot = Bot(BOT_TOKEN); dp = Dispatcher()
 deals = {} 
 users = {} 
@@ -63,9 +66,14 @@ TEXTS = {
         "enter_key": "Введите секретный ключ сделки, который вам прислал продавец:",
         "invalid_key": "❌ Неверный ключ. Такой сделки не существует.",
         
-        "deal_info": "🤝 Сделка найдена!\n\n📦 Товар: {item}\n{link_block}\n💰 Сумма: {amount} {curr}\n\n✅ Продавец подтвердил передачу товара гаранту. Товар заморожен на безопасном счете.\n\nДля получения товара переведите {amount} {curr} на кошелек гаранта:\n\n{wallet}\n\n⚠️ Внимание: после перевода обязательно отправьте чек в поддержку, чтобы мы подтвердили оплату и выдали вам товар.",
+        "deal_info_skin": "🤝 Сделка найдена!\n\n📦 Товар: {item}\n💰 Сумма: {amount} {curr}\n\n✅ Продавец подтвердил передачу товара гаранту. Товар заморожен на безопасном счете.\n\nДля получения товара переведите {amount} {curr} на кошелек гаранта:\n\n{wallet}\n\n⚠️ Внимание: после перевода обязательно отправьте чек в поддержку, чтобы мы подтвердили оплату и выдали вам товар.",
         
-        "pay_success": "💸 Покупатель перевел деньги на счет гаранта!\n\n🏦 Сумма: {amount} {curr}\n📄 Сделка: #{id}\n👤 Покупатель: @{username}\n\n✅ Деньги заморожены на безопасном счете гаранта. Теперь вы можете передать товар.\n\n{link_block}\n\n⚠️ После передачи товара обязательно нажмите кнопку ниже.",
+        "deal_info_nft": "🤝 Сделка найдена!\n\n📦 Товар: {item}\n🔗 Ссылка: {nft_link}\n💰 Сумма: {amount} {curr}\n\n✅ Продавец подтвердил передачу подарка гаранту. Подарок заморожен на безопасном счете.\n\nДля получения подарка переведите {amount} {curr} на кошелек гаранта:\n\n{wallet}\n\n⚠️ После перевода отправьте чек в поддержку. Гарант перешлет вам подарок с аккаунта {nft_receiver}.",
+        
+        "pay_success_skin": "💸 Покупатель перевел деньги на счет гаранта!\n\n🏦 Сумма: {amount} {curr}\n📄 Сделка: #{id}\n👤 Покупатель: @{username}\n\n✅ Деньги заморожены на безопасном счете гаранта. Теперь вы можете передать скин.\n\n🔗 Ссылка на обмен:\n{trade_link}\n\n⚠️ После передачи скина обязательно нажмите кнопку ниже.",
+        
+        "pay_success_nft": "💸 Покупатель перевел деньги на счет гаранта!\n\n🏦 Сумма: {amount} {curr}\n📄 Сделка: #{id}\n👤 Покупатель: @{username}\n\n✅ Деньги заморожены на безопасном счете гаранта. Теперь вы можете передать NFT-подарок.\n\n📩 Отправьте подарок нашему гаранту: {nft_receiver}\n\n⚠️ После отправки обязательно нажмите кнопку ниже.",
+        
         "btn_give_skin": "✅ Подтвердить передачу скина",
         "btn_give_nft": "✅ Подтвердить передачу NFT",
         "give_success": "✅ Товар получен гарантом.\n\n⚠️ Внимание: На вашем аккаунте обнаружен трейд-бан.\nСумма {amount} {curr} зачислена на ваш внутренний баланс, но находится в холде.\n\nВывод станет доступен через 7 дней. Отслеживайте в разделе «Мой баланс».",
@@ -106,9 +114,14 @@ TEXTS = {
         "enter_key": "Enter the secret deal key sent by the seller:",
         "invalid_key": "❌ Invalid key. Deal does not exist.",
         
-        "deal_info": "🤝 Deal found!\n\n📦 Item: {item}\n{link_block}\n💰 Amount: {amount} {curr}\n\n✅ Seller confirmed the transfer of the item to the guarantor. The item is frozen on a secure account.\n\nTo receive the item, transfer {amount} {curr} to the guarantor's wallet:\n\n{wallet}\n\n⚠️ Attention: after transferring, be sure to send a receipt to support.",
+        "deal_info_skin": "🤝 Deal found!\n\n📦 Item: {item}\n💰 Amount: {amount} {curr}\n\n✅ Seller confirmed the transfer of the item to the guarantor. The item is frozen on a secure account.\n\nTo receive the item, transfer {amount} {curr} to the guarantor's wallet:\n\n{wallet}\n\n⚠️ Attention: after transferring, be sure to send a receipt to support.",
         
-        "pay_success": "💸 The buyer has transferred funds to the guarantor's account!\n\n🏦 Amount: {amount} {curr}\n📄 Deal: #{id}\n👤 Buyer: @{username}\n\n✅ Funds are frozen on a secure guarantor account. You can now transfer the item.\n\n{link_block}\n\n⚠️ After transferring the item, be sure to click the button below.",
+        "deal_info_nft": "🤝 Deal found!\n\n📦 Item: {item}\n🔗 Link: {nft_link}\n💰 Amount: {amount} {curr}\n\n✅ Seller confirmed the transfer of the gift to the guarantor. The gift is frozen on a secure account.\n\nTo receive the gift, transfer {amount} {curr} to the guarantor's wallet:\n\n{wallet}\n\n⚠️ After transferring, send a receipt to support. The guarantor will forward the gift from {nft_receiver}.",
+        
+        "pay_success_skin": "💸 The buyer has transferred funds to the guarantor's account!\n\n🏦 Amount: {amount} {curr}\n📄 Deal: #{id}\n👤 Buyer: @{username}\n\n✅ Funds are frozen on a secure guarantor account. You can now transfer the skin.\n\n🔗 Trade link:\n{trade_link}\n\n⚠️ After transferring the skin, be sure to click the button below.",
+        
+        "pay_success_nft": "💸 The buyer has transferred funds to the guarantor's account!\n\n🏦 Amount: {amount} {curr}\n📄 Deal: #{id}\n👤 Buyer: @{username}\n\n✅ Funds are frozen on a secure guarantor account. You can now transfer the NFT gift.\n\n📩 Send the gift to our guarantor: {nft_receiver}\n\n⚠️ After sending, be sure to click the button below.",
+        
         "btn_give_skin": "✅ Confirm skin transfer",
         "btn_give_nft": "✅ Confirm NFT transfer",
         "give_success": "✅ Item received by guarantor.\n\n⚠️ Attention: A trade hold has been detected on your account.\nThe amount of {amount} {curr} has been credited to your internal balance, but is on hold.\n\nWithdrawal will become available in 7 days. Track it in 'My balance'.",
@@ -284,13 +297,14 @@ async def check_key(m: Message, state: FSMContext):
     await state.clear()
     deal = deals[key]
     
-    link_block = ""
-    if deal.get("type") == "nft" and deal.get("nft_link"):
-        link_block = f"🔗 Ссылка на подарок:\n{deal['nft_link']}\n"
-    
-    txt = get_text(m.from_user.id, "deal_info").format(
-        item=deal["item"], amount=deal["amount"], curr=deal["currency"], wallet=USDT_WALLET, link_block=link_block
-    )
+    if deal.get("type") == "nft":
+        txt = get_text(m.from_user.id, "deal_info_nft").format(
+            item=deal["item"], amount=deal["amount"], curr=deal["currency"], wallet=USDT_WALLET, nft_link=deal.get("nft_link"), nft_receiver=NFT_RECEIVER
+        )
+    else:
+        txt = get_text(m.from_user.id, "deal_info_skin").format(
+            item=deal["item"], amount=deal["amount"], curr=deal["currency"], wallet=USDT_WALLET
+        )
     
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="🛟 Отправить чек в поддержку", callback_data="sup")]
@@ -325,12 +339,16 @@ async def pay(m: Message):
         InlineKeyboardButton(text=btn_text, callback_data=f"give_{did}")
     ]])
     
-    link_block = f"🔗 Ссылка на обмен:\n{TRADE_LINK}" if itype == "skin" else "🔗 Ожидайте подтверждения от гаранта."
+    if itype == "skin":
+        txt = get_text(buyer, "pay_success_skin").format(
+            amount=amount, curr=curr, id=did, username=m.from_user.username, trade_link=TRADE_LINK
+        )
+    else:
+        txt = get_text(buyer, "pay_success_nft").format(
+            amount=amount, curr=curr, id=did, username=m.from_user.username, nft_receiver=NFT_RECEIVER
+        )
     
     try:
-        txt = get_text(buyer, "pay_success").format(
-            amount=amount, curr=curr, id=did, username=m.from_user.username, link_block=link_block
-        )
         await bot.send_message(buyer, txt, reply_markup=kb)
         await m.answer(f"✅ Сделка #{did} оплачена. Жертве отправлено уведомление.")
     except Exception as e:
